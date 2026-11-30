@@ -1,6 +1,9 @@
 Esquire Frameworks(tm) 2.0
 Esquire Explorer (frontend)
 
+v2.0.4-2611.2919  v2.0.4 -- T6: the flaky e2e tests
+    Components:   e2e
+
 v2.0.4-2611.2712  v2.0.4 -- T0: the BLINKY role; the money dialogs drawn in full; e2e review items
     :Feature:     an app role shows the same icon as a tool role
     :Fix:         the deposit, withdrawal and transfer dialogs no longer open half drawn

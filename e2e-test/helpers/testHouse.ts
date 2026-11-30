@@ -22,6 +22,9 @@ const USR_MERCHANT  = 36;   // merchant user (carries merchant accounts)
 const USR_CLIENT    = 34;   // client user   (carries client accounts)
 const ACCT_MERCHANT = 52;   // merchant account
 const ACCT_CLIENT   = 50;   // client account
+// The virtual folders under an office ("<officeId>~<kind>") that list its users.
+const USR_CLIENT_FOLDER   = 8;    // All clients
+const USR_MERCHANT_FOLDER = 10;   // All merchants
 
 export interface House {
   officeId: string;
@@ -44,6 +47,30 @@ async function createEntity(req: APIRequestContext, kind: number, parentId: stri
     throw new Error(`create kind=${kind} under ${parentId} failed: ${res.status()} ${await res.text()}`);
   }
   return res.json();
+}
+
+//xxx: the tree is read from the gate's cache, which the entity broadcast fills a few ms AFTER the create
+// answers -- a read in that gap lists the parent without the new child, and the Explorer keeps that list. So a
+// builder waits until the parent lists the child. Twice in a row: on k8s two gate replicas answer in turn,
+// each with its own cache.
+async function untilListed(req: APIRequestContext, parentId: string, childId: string): Promise<void> {
+  const deadline = Date.now() + 10000;
+  let seen = 0;
+  while (seen < 2) {
+    const res = await req.get(`/api/esq?id=${encodeURIComponent(parentId)}&skip=0&take=1000`);
+    const children: Array<{ id: string | number }> = res.status() === 200 ? await res.json() : [];
+    if (children.some(c => String(c.id) === childId)) {
+      seen++;
+    } else {
+      seen = 0;
+    }
+    if (seen < 2) {
+      if (Date.now() > deadline) {
+        throw new Error(`${childId} is not listed under ${parentId} after 10 s`);
+      }
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+  }
 }
 
 // enyMan derives usr_name from the primary person sub-entity ("First [Middle] Last")
@@ -80,6 +107,13 @@ export async function setupHouse(page: Page, tag: string): Promise<House> {
   const usdAcct  = await createEntity(req, ACCT_CLIENT, String(client.id),
     { desc: 'e2e client account', ccy: 'USD', status: 'O', negativeAllowed: 'N' });
 
+  // the levels the specs navigate: Test House -> office -> All merchants / All clients -> user -> account
+  await untilListed(req, TEST_HOUSE_ID, String(office.id));
+  await untilListed(req, `${office.id}~${USR_MERCHANT_FOLDER}`, String(merchant.id));
+  await untilListed(req, String(merchant.id), String(eurAcct.id));
+  await untilListed(req, `${office.id}~${USR_CLIENT_FOLDER}`, String(client.id));
+  await untilListed(req, String(client.id), String(usdAcct.id));
+
   return {
     officeId:     String(office.id),
     officeName,
@@ -98,6 +132,7 @@ export async function createOffice(page: Page, name: string,
                                    parentId: string = TEST_HOUSE_ID): Promise<{ id: string; name: string }> {
   const office = await createEntity(page.request, ORG, parentId,
     { name, desc: 'e2e lifecycle office' });
+  await untilListed(page.request, parentId, String(office.id));
   return { id: String(office.id), name: String(office.name) };
 }
 

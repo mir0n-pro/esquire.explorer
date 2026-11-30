@@ -20,16 +20,21 @@ test('Up button navigates to parent level', async ({ page }) => {
   await keycloakLogin(page);
   const firstNode = page.locator('mat-tree-node').first();
   await firstNode.waitFor({ timeout: 10000 });
-  // expand root to get children, then click a child
+  const pathBar = page.locator('.esq-path-bar');
+  // expand root to get children, then step into a child
   await firstNode.dblclick();
+  await expect(pathBar).not.toBeEmpty({ timeout: 5000 });
+  const pathAtRoot = (await pathBar.textContent()) ?? '';
   const secondNode = page.locator('mat-tree-node').nth(1);
   await secondNode.waitFor({ timeout: 10000 });
   await secondNode.dblclick();
+  // the path bar redraws after each step -- wait for it rather than read it once, or the test reads the
+  // level it has not left yet
+  await expect(pathBar).not.toHaveText(pathAtRoot, { timeout: 5000 });
   await page.locator('button[matTooltip="Up one level "]').waitFor({ state: 'visible', timeout: 5000 });
-  const pathBefore = await page.locator('.esq-path-bar').textContent();
+  const pathBefore = (await pathBar.textContent()) ?? '';
   await page.locator('button[matTooltip="Up one level "]').click();
-  const pathAfter = await page.locator('.esq-path-bar').textContent();
-  expect(pathAfter).not.toBe(pathBefore);
+  await expect(pathBar).not.toHaveText(pathBefore, { timeout: 5000 });
 });
 
 test('Back and Forward navigation', async ({ page }) => {
