@@ -1,17 +1,20 @@
             <h2>Current Architecture</h2>
-            <img class="landing-arch-diagram" src="/img/ComponentModel.png?v=203" alt="Esquire Component Model"/>
+            <img class="landing-arch-diagram" src="/img/ComponentModel.png?v=204" alt="Esquire Component Model"/>
 
             <p>
-              Two public hosts:
+              Three public hosts:
               <strong>esquire.mir0n.pro</strong> &mdash; administrative GUI (BFF + SPA), opaque
               session cookie after OIDC code+PKCE login.
               <strong>api.esquire.mir0n.pro</strong> &mdash; public REST API (gateway direct),
               Bearer JWT on every request, for service-to-service callers and integrations.
+              <strong>blinky.esquire.mir0n.pro</strong> &mdash; the WebSocket for money commands
+              (blinkyPostern), signed in once per socket with a bearer token.
             </p>
 
             <p>
-              Every box above is its own program: the <strong>gateway</strong>, the six backend
-              <strong>services</strong> (bizTree, enyMan, paacMan, keySmith, kcMaster, auKeep), and the
+              Every box above is its own program: the <strong>gateway</strong> and
+              <strong>blinkyPostern</strong>, the two gates; the six backend
+              <strong>services</strong> (bizTree, enyMan, paacMan, keySmith, kcMaster, auKeep); and the
               <strong>BFF</strong>. Each of them runs <strong>redundant, with optional autoscale</strong>,
               and the copies sit on separate nodes, so losing one keeps the site up.
               The databases, Keycloak, the message broker and the Session Store run as a single instance
@@ -133,6 +136,18 @@
                callers (service-to-service integrations, load / smoke harnesses, future mobile or
                API consumers). External callers carry their own bearer token; no BFF in the loop.</p>
 
+            <h3>blinkyPostern
+              <img src="/logo/java.svg" alt="Java" height="20" style="vertical-align:middle">
+              <img src="/logo/spring-boot.svg" alt="Spring Boot" height="20" style="vertical-align:middle">&nbsp;
+              <img src="/logo/blinkyPostern.svg" alt="blinkyPostern" height="22" style="vertical-align:middle">&nbsp;
+              <img src="/logo/WebSocket.svg" alt="WebSocket" height="20" style="vertical-align:middle"></h3>
+            <p>The WebSocket gate of the blinky app, next to the gateway; reachable at
+               <strong>blinky.esquire.mir0n.pro</strong>. A caller signs in once per socket with a bearer
+               token; the postern asks keySmith what the caller may do, as the gateway does, and lets in
+               only a holder of the app role BLINKY. Each money command on the socket goes over the message
+               bus to paacMan, the same account service the gateway sends the Explorer's commands to; the
+               answer comes back on the same socket. Only money commands pass; reads stay on REST.</p>
+
             <h3>Keycloak
               <img src="/logo/keycloak.png" alt="Keycloak" height="20" style="vertical-align:middle"></h3>
             <p>External IAM; signs users in and issues JWT access tokens that name the user; holds the
@@ -230,7 +245,7 @@
             <p>
               Everything above runs as a program per service. The same code and the same settings also run
               grouped: <strong>mesnie</strong> holds enyMan, keySmith and kcMaster, and <strong>gateWard</strong>
-              holds the gateway together with the tree cache. Eight programs become five &mdash; or four in the
+              holds the gateway together with the tree cache. Nine programs become six &mdash; or five in the
               cloud, where the database writes the audit trail itself and the program that drains it is not
               needed. Nothing is removed and nothing is rewritten: the same routes, the same messages, the same
               screens.
@@ -257,7 +272,7 @@
               paying for a large one, and it is a deployment choice, reversible at any time.
             </p>
 
-            <img class="landing-arch-diagram" src="/img/ComponentModel.Compact.png?v=203" alt="Esquire Component Model, compact shape"/>
+            <img class="landing-arch-diagram" src="/img/ComponentModel.Compact.png?v=204" alt="Esquire Component Model, compact shape"/>
 
             <h3>Mesnie
               <img src="/logo/java.svg" alt="Java" height="20" style="vertical-align:middle">&nbsp;

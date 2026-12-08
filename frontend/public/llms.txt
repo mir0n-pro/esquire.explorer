@@ -1,0 +1,53 @@
+# Esquire Application Frameworks
+
+> An open-source backbone for back-office systems. Storage, identity, permissions, messaging, the
+> audit trail and observability are in the framework already, and already wired together, so the
+> code written on top of it is the business logic.
+
+Esquire is running at https://esquire.mir0n.pro: the administrative GUI and a live demonstration.
+The source is at https://github.com/mir0n-pro/esquire.services under GPLv3. Spring Boot services
+and an Angular single-page application; Herald, its own messaging bus, over ActiveMQ, Kafka or Redis;
+Keycloak for sign-in.
+
+What it provides:
+
+- a hierarchical entity tree: organizations, users and accounts
+- positional authorization: where a user sits in the tree decides what they can see, and the role
+  held there decides what they may do
+- server-defined UI: each entity describes itself at the business layer, and the browser renders
+  that description at runtime
+- a REST face and a WebSocket face to the same business service; the WebSocket takes money commands
+  from programs and needs the app role BLINKY
+- audit triggers on every entity table, and correlation IDs across all writes
+- one code base that runs as nine programs, as six, or as five, by configuration
+- a demonstration domain: multi-currency accounting (deposit, withdrawal, two-leg transfer)
+
+## Docs
+
+- [What it is](https://esquire.mir0n.pro/landing/what-is-it.html)
+- [Who needs it](https://esquire.mir0n.pro/landing/who-needs-it.html)
+- [Why it matters](https://esquire.mir0n.pro/landing/why-it-matters.html)
+- [Architecture](https://esquire.mir0n.pro/landing/architecture.html): the three public hosts (the
+  administrative GUI, the public REST API at api.esquire.mir0n.pro, and the WebSocket at
+  blinky.esquire.mir0n.pro) and every component
+- [Vision](https://esquire.mir0n.pro/landing/vision.html)
+- [Compared with other frameworks](https://esquire.mir0n.pro/landing/vs-competition.html)
+
+## Source
+
+- [esquire.services on GitHub](https://github.com/mir0n-pro/esquire.services)
+- [mir0n-pro on GitHub](https://github.com/mir0n-pro): every Esquire repository
+- [License, GPLv3](https://github.com/mir0n-pro/esquire.services/blob/main/LICENSE)
+
+## Articles
+
+- [A missing filter looks exactly like a correct query](https://read.mir0n.pro/missing-filter/): the
+  model is not what makes the difference; whether the visibility rule applies itself automatically is.
+- [An environment for Domain-Driven Design](https://read.mir0n.pro/ddd-environment/): DDD tells you
+  what to build. Esquire is where you build it.
+- [Decomposition is not microservices](https://read.mir0n.pro/decomposition/): decompose by design,
+  then aggregate for efficiency.
+
+## Contact
+
+- [mir0n.the.programmer@gmail.com](mailto:mir0n.the.programmer@gmail.com)
