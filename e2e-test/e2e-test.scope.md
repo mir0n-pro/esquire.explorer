@@ -45,6 +45,10 @@ HTML report is generated at `e2e-test\html-report\latest\index.html` after each 
   and is reported *flaky*, not *failed*; steady-state tests finish in 1-2s. Login-path waits in the
   helpers/specs use a 30s budget for the same reason.
 - Lifecycle tests are **idempotent**: they clean up after themselves and leave the DB unchanged.
+- `globalSetup: ./global-setup.ts`: before the first test, the run asks its own address until it gets a 200
+  with the app page (`<app-root`). An open port is not enough: right after a start the frontend takes the
+  connection and gives no answer. Each try has 5 s, then 2 s pause, 180 s in all; then the run stops and
+  names the last problem.
 
 ---
 
@@ -108,8 +112,10 @@ cross-depth name collisions on the virtual folders ("All merchants" / "All clien
 Stub -- see 11-deposit.spec.ts.
 
 ### 14-error-handling.spec.ts
-Provoke a backend error; bottom status bar shows error message; error report icon opens
-dialog with RFC 7807 Problem Detail fields (title, detail, status).
+Provoke a backend error (a 404 on the Details read). The 404 opens two dialogs: Details, and a Load Error
+over it. The test checks the Load Error text, closes it with OK, then closes Details, and checks no dialog
+is left. Then the bottom status bar must show the error, and its error report button must open the dialog
+with the RFC 7807 Problem Detail fields (title, detail, status).
 
 ### 15-system-entity-protection.spec.ts -- system entity protection (anti-deletion)
 After login, calls the BFF `/api/esq-cmd-del` with the authenticated browser session (session ->

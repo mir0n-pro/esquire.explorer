@@ -22,21 +22,24 @@ test('error bar appears and error report dialog opens', async ({ page }) => {
   await page.locator('mat-tree-node').first().click();
   await page.locator('button[matTooltip="Details"]').click();
 
-  // Details dialog may open (and create an overlay backdrop) -- dismiss it first
-  const openDialog = page.locator('mat-dialog-container');
-  if (await openDialog.isVisible({ timeout: 2000 }).catch(() => false)) {
-    await page.keyboard.press('Escape');
-    await expect(openDialog).not.toBeVisible({ timeout: 3000 });
-  }
+  // The 404 opens two dialogs: Details, and a Load Error over it. Close the top one first.
+  const loadError = page.locator('mat-dialog-container', { hasText: 'Load Error' });
+  await expect(loadError).toBeVisible({ timeout: 5000 });
+  await expect(loadError).toContainText('Entity does not exist');
+  await loadError.locator('button:has-text("OK")').click();
+  await expect(loadError).toHaveCount(0, { timeout: 5000 });
+  const details = page.locator('mat-dialog-container');
+  await expect(details).toHaveCount(1, { timeout: 5000 });
+  await details.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(page.locator('mat-dialog-container')).toHaveCount(0, { timeout: 5000 });
 
   await expect(page.locator('.info-text')).toBeVisible({ timeout: 5000 });
 
   const errorBtn = page.locator('button[matTooltip="Error Report"], button:has(mat-icon:text("bug_report"))');
-  if (await errorBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-    await errorBtn.click();
-    const dialog = page.locator('mat-dialog-container');
-    await expect(dialog).toBeVisible({ timeout: 5000 });
-    await expect(dialog.locator('mat-tab-group')).toBeVisible();
-    await dialog.locator('button[matTooltip="Close"]').click();
-  }
+  await errorBtn.click();
+  const dialog = page.locator('mat-dialog-container');
+  await expect(dialog).toBeVisible({ timeout: 5000 });
+  await expect(dialog.locator('mat-tab-group')).toBeVisible();
+  await dialog.locator('button[matTooltip="Close"]').click();
+  await expect(page.locator('mat-dialog-container')).toHaveCount(0, { timeout: 5000 });
 });

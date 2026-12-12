@@ -1,6 +1,13 @@
 Esquire Frameworks(tm) 2.0
 Esquire Explorer (frontend)
 
+v2.0.5-2612.1121  v2.0.5 -- T7: the e2e start-up wait; e2e 14-error-handling
+    :New:         the e2e run waits until the frontend answers with the app page before the first test
+    :Fix:         e2e 14-error-handling closes the Load Error dialog the 404 opens over the Details dialog,
+                  and requires the error bar and the Error Report dialog
+    :Doc:         e2e-test.scope.md: the start-up wait, 14
+    Components:   e2e
+
 v2.0.4-2611.2919  v2.0.4 -- T6: the flaky e2e tests
     Components:   e2e
 

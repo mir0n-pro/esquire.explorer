@@ -3,6 +3,7 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: './tests',
+  globalSetup: './global-setup.ts',
   workers: 1,
   fullyParallel: false,
   // Retry latency flakes. The suite drives a real local stack (docker ng-serve frontend +
