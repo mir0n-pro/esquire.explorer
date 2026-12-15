@@ -7,6 +7,7 @@ export * from './esqEntity';
 export * from './esqEntityField';
 export * from './esqEntityLayer';
 export * from './esqObjectKind';
+export * from './esqObjectKinds';
 export * from './esqPermission';
 export * from './esqRole';
 export * from './esqTreeNode';

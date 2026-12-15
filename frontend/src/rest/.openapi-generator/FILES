@@ -17,6 +17,7 @@ model/esqEntity.ts
 model/esqEntityField.ts
 model/esqEntityLayer.ts
 model/esqObjectKind.ts
+model/esqObjectKinds.ts
 model/esqPermission.ts
 model/esqRole.ts
 model/esqTreeNode.ts

@@ -28,7 +28,7 @@ import { EsqEntity } from '../model/esqEntity';
 // @ts-ignore
 import { EsqEntityLayer } from '../model/esqEntityLayer';
 // @ts-ignore
-import { EsqObjectKind } from '../model/esqObjectKind';
+import { EsqObjectKinds } from '../model/esqObjectKinds';
 // @ts-ignore
 import { EsqTreeNode } from '../model/esqTreeNode';
 // @ts-ignore
@@ -913,15 +913,15 @@ export class EsquireService extends BaseService {
     }
 
     /**
-     * Obtain a list of object kinds
-     * Obtain a list of object kinds
+     * Obtain the object kinds dictionary
+     * Obtain the object kinds dictionary, in the kinds file shape (the declared biz families, then the kinds)
      * @endpoint get /esq-kinds
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public esquireKinds(observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<Array<EsqObjectKind>>;
-    public esquireKinds(observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<EsqObjectKind>>>;
-    public esquireKinds(observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<EsqObjectKind>>>;
+    public esquireKinds(observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<EsqObjectKinds>;
+    public esquireKinds(observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<EsqObjectKinds>>;
+    public esquireKinds(observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<EsqObjectKinds>>;
     public esquireKinds(observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json' | 'application/problem+json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
 
         let localVarHeaders = this.defaultHeaders;
@@ -952,7 +952,7 @@ export class EsquireService extends BaseService {
 
         let localVarPath = `/esq-kinds`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<Array<EsqObjectKind>>('get', `${basePath}${localVarPath}`,
+        return this.httpClient.request<EsqObjectKinds>('get', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 responseType: <any>responseType_,

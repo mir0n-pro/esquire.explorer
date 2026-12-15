@@ -1,13 +1,14 @@
 /**
 *  Esquire frameworks (tm)
 *
-*  Copyright(c) 2001, 2025 mir0n&co www.mir0n.me
+*  Copyright(c) 2001, 2026 mir0n&co www.mir0n.pro
 *  mailto:mir0n.the.programmer@gmail.com
 *
 * History :
 * 04/11/2026 mir0n  initial: account picker dialog
 * 04/14/2026 mir0n  isSelectable() blocks re-selection of pre-selected entity
 * 04/19/2026 mir0n  import paths migrated to @mir0n-pro/esquire.ui library
+* 12/14/2026 mir0n  an account kind is kind.inFamily(EsqShellConstants.FAMILY_ACCT), in place of kind.acct
 */
 import {
     Component,
@@ -33,6 +34,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { EsqTreeNode } from '@mir0n-pro/esquire.ui/api';
 import { EsqDialogResizeDirective } from '@mir0n-pro/esquire.ui/components';
 import { EsqSelectEntityDialog, EsqFlatTreeSelectorFactory } from '@mir0n-pro/esquire.ui/explorer/flatTree';
+import { EsqShellConstants } from '../app-shell.contants';
 
 export { EsqFlatTreeSelector, EsqFlatTreeSelectorFactory } from '@mir0n-pro/esquire.ui/explorer/flatTree';
 
@@ -80,12 +82,12 @@ export class EsqSelectAcctDialog extends EsqSelectEntityDialog {
         data.headerIcon = 'img/$sign.ico';
         var factory: EsqFlatTreeSelectorFactory = data.selectorFactory;
         var kinds: Set<number> = data.treeKinds || EsqSelectAcctDialog.ACCT_TREE_KINDS;
-        data.treeDs     = factory.createFlatTreeSelector(kinds, node => node.kind.acct);
+        data.treeDs     = factory.createFlatTreeSelector(kinds, node => node.kind.inFamily(EsqShellConstants.FAMILY_ACCT));
         super(dialogRef, data);
     }
 
     protected override isSelectable(node: EsqTreeNode): boolean {
-        var ret: boolean = node.kind.acct;
+        var ret: boolean = node.kind.inFamily(EsqShellConstants.FAMILY_ACCT);
         if (ret && this.preSelectedId  && node.entityId) {
             ret = String(node.entityId) !== String(this.preSelectedId);
         }  

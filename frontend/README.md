@@ -41,8 +41,8 @@ handler infrastructure, dictionary-driven field rendering -- live in a
 separately-published Angular library:
 
 > **`@mir0n-pro/esquire.ui`** -- sibling repository **`esquire.ui.lib`**.
-> Consumed here as a tarball dependency
-> (`https://github.com/mir0n-pro/esquire.ui.lib/raw/refs/tags/vX.Y.Z/pkg/mir0n-pro-esquire.ui-X.Y.Z.tgz`).
+> Consumed here as a tarball dependency: the package file on `develop2`, the library's 2.0 branch
+> (`https://github.com/mir0n-pro/esquire.ui.lib/raw/refs/heads/develop2/pkg/mir0n-pro-esquire.ui-latest.tgz`).
 > See `package.json` -- the `lib:yalc` / `lib:local` / `lib:pkg` /
 > `lib:git` scripts switch between local-checkout, local-tarball, and
 > remote-tarball sources of the same library during development.

@@ -430,8 +430,8 @@ paths:
     get:
       tags:
         - esquire
-      summary: Obtain a list of object kinds
-      description: Obtain a list of object kinds
+      summary: Obtain the object kinds dictionary
+      description: Obtain the object kinds dictionary, in the kinds file shape (the declared biz families, then the kinds)
       operationId: esquireKinds
       responses:
         '200':
@@ -439,9 +439,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/EsqObjectKind'
+                $ref: '#/components/schemas/EsqObjectKinds'
         '405':
           description: Invalid input
         '400':
@@ -1201,6 +1199,22 @@ components:
               items:
                 $ref: '#/components/schemas/EsqPermission'
           additionalProperties: false            
+    EsqObjectKinds:
+      title: Object Kinds
+      description: The object kinds dictionary, in the kinds file shape
+      type: object
+      properties:
+        bizFamilies:
+          type: array
+          items:
+            type: string
+          description: The biz families a kind may be in; each is a true/false field of every kind
+          example: [acct]
+        kinds:
+          type: array
+          items:
+            $ref: '#/components/schemas/EsqObjectKind'
+          description: List of object kinds
     EsqObjectKind:
       title: Object Kind
       description: Object Kind

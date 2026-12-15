@@ -1,6 +1,13 @@
 Esquire Frameworks(tm) 2.0
 Esquire Explorer (frontend)
 
+v2.0.5-2612.1500  v2.0.5 -- T10: the library 2.0.5 names no account
+    :Refactoring: the account picker finds an account by its biz family
+    :Refactoring: the account picker's styles moved here from the library
+    :Config:      the library comes from its 2.0 line (esquire.ui.lib, branch develop2)
+    :Config:      the kinds request returns the kinds dictionary: the declared biz families, then the kinds
+    Components:   frontend
+
 v2.0.5-2612.1121  v2.0.5 -- T7: the e2e start-up wait; e2e 14-error-handling
     :New:         the e2e run waits until the frontend answers with the app page before the first test
     :Fix:         e2e 14-error-handling closes the Load Error dialog the 404 opens over the Details dialog,

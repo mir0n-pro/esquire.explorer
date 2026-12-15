@@ -1,2 +1,15 @@
 @use '@mir0n-pro/esquire.ui/components/EsqDetailsDialog';
 @use '@mir0n-pro/esquire.ui/explorer/flatTree/components/EsqSelectEntityDialog';
+
+esq-select-acct-dialog {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+esq-select-acct-dialog {
+  mat-dialog-actions button:first-child {
+    border: 1px solid #888;
+  }
+}

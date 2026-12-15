@@ -1,6 +1,24 @@
 Esquire Frameworks(tm) 2.0
 Esquire Explorer (frontend)
 
+12/15/2026 mir0n  v2.0.5 -- T10: the library 2.0.5 names no account; the kinds dictionary
+explorer\flatTree\acct\EsqSelectAcctDialog.ts
+  - an account kind is kind.inFamily(EsqShellConstants.FAMILY_ACCT), in place of kind.acct
+explorer\flatTree\acct\EsqSelectAcctDialog.scss
+  - the esq-select-acct-dialog rules, moved here from the library's EsqSelectEntityDialog.scss
+explorer\flatTree\app-shell.contants.ts
+  - FAMILY_ACCT, the account biz family's name
+rest\api\esquire.service.ts
+  - regenerated from esqEsquireApi.yaml: esquireKinds() returns EsqObjectKinds
+rest\model\esqObjectKinds.ts  (new)
+  - the object kinds dictionary: bizFamilies, kinds
+rest\model\models.ts
+  - EsqObjectKinds exported
+package.json
+  - @mir0n-pro/esquire.ui from branch develop2; lib:local on esquire.ui.lib2, lib:pkg on develop2
+package-lock.json
+  - @mir0n-pro/esquire.ui 2.0.5 from branch develop2; version 2.0.5
+
 11/27/2026 mir0n  v2.0.4 -- the BLINKY role: the apps kind; the money dialogs drawn in full
 explorer\flatTree\app-shell.ts
   - v2.0.4 -- kind 984 (apps) with the tools icon
