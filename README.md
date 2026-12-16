@@ -25,9 +25,10 @@ through the backend.
 
 ---
 >
-> **v2.0.4: the app role.**
-> Esquire 2.0.4 adds a WebSocket for money commands, used by its own app, blinky, and guarded by an app role,
-> BLINKY.
+> **v2.0.5: the library names no account.**
+> The explorer takes its UI library from the library's new 2.0 line, which knows no business domain. The
+> account picker finds an account by its family, which the server now declares, and keeps its own styles. The
+> e2e run waits until the app answers before the first test.
 >
 > The 1.2 line goes on in parallel. Its last release is
 > [v1.2.16](https://github.com/mir0n-pro/esquire.explorer/tree/release/v1.2.16?tab=readme-ov-file).
@@ -69,7 +70,7 @@ frontend ship together, as one image.
 
 **[release_notes.txt](doc/release_notes.txt)** -- the release notes, newest first.
 
-**[report_v2.0.4.md](doc/reports/report_v2.0.4.md)**: the report of this release.
+**[report_v2.0.5.md](doc/reports/report_v2.0.5.md)**: the report of this release.
 
 ---
 

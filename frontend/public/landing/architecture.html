@@ -51,8 +51,8 @@
               <img src="/logo/kinesis-cd.svg" alt="Amazon Kinesis" height="20" style="vertical-align:middle">&nbsp;
               <img src="/logo/msk-cd.svg" alt="Amazon MSK" height="20" style="vertical-align:middle"></h3>
             <p>Five logical channels:
-               <br> - <i>Biz Request-Response Bus</i> &mdash; carries account commands from the gateway to
-                 paacMan, and the answers back
+               <br> - <i>Request-Response Bus</i> &mdash; carries account commands from the two gates to
+                 paacMan, and each gate's question about a caller's rights to keySmith; the answers come back on it
                <br> - <i>IAM Request-Response Bus</i> &mdash; carries sign-in commands from keySmith to
                  kcMaster, and acknowledgement replies back
                <br> - <i>Entity Broadcast Bus</i> &mdash; enyMan and paacMan publish entity change events on
@@ -98,7 +98,7 @@
               <img src="/logo/spring-boot.svg" alt="Spring Boot" height="20" style="vertical-align:middle">
               <img src="/logo/keySmith.3.png" alt="keySmith" height="36" style="vertical-align:middle"></h3>
             <p>The access profile service; keeps each user's login, email, roles and sign-in state;
-               answers the gateway when it asks who a caller is and what they may do; publishes sign-in
+               answers the gates on the Request-Response Bus when they ask what a caller may do; publishes sign-in
                changes to the IAM bus, and tells the gateways over the Claim Broadcast Bus when a user's rights
                change.</p>
 
@@ -129,7 +129,7 @@
               <img src="/logo/gateway.svg" alt="Gateway" height="20" style="vertical-align:middle"></h3>
             <p>Spring Cloud Gateway; the API router; routes requests to the appropriate backend
                service by path and entity kind; validates JWT tokens on every request. The token names
-               the caller; the gateway asks keySmith what that caller may see and do, keeps the answer
+               the caller; the gateway asks keySmith over the message bus what that caller may see and do, keeps the answer
                in a cache, and passes it to the services with the request. Reachable
                two ways: in-cluster from the BFF on /api/*, and externally at
                <strong>api.esquire.mir0n.pro</strong> &mdash; the public REST API for non-browser
@@ -256,7 +256,8 @@
               And a tree read is answered where the request arrives, instead of crossing the network a
               second time. What does <strong>not</strong> move is <strong>paacMan</strong>: accounting is a
               business domain built on the framework, not a part of it, so it stays its own program in every
-              shape. Any domain you build works the same way.
+              shape. Its code is a library of its own, and the framework services reach it through one
+              interface. Any domain you build works the same way.
             </p>
             <p>
               It was measured on the cloud deployment, against the same load rig. The compact shape does
