@@ -25,6 +25,8 @@ through the backend.
 
 ---
 >
+> **v2.0.6: In process **
+
 > **v2.0.5: the library names no account.**
 > The explorer takes its UI library from the library's new 2.0 line, which knows no business domain. The
 > account picker finds an account by its family, which the server now declares, and keeps its own styles. The
