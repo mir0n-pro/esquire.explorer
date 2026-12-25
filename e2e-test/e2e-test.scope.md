@@ -96,13 +96,16 @@ Single login shared across three sequential tests -- no re-authentication betwee
 ### 11-deposit.spec.ts -- accounting lifecycle (describe.serial, shared session)
 Single login. `beforeAll` builds an office under Test House with a merchant user + EUR account
 (the source) and a client user + USD account (the destination), then navigates to the EUR
-account; `afterAll` tears the subtree down. Net effect on balances is zero across all five tests.
-- **deposit dialog opens and submits**: Accounting -> Deposit -> amount 100, ref ABC-123 -> Submit -> confirm Yes -> close.
-- **withdrawal dialog shows negative amount and completes**: Accounting -> Withdrawal -> amount 100, ref ABC-456 -> Submit -> confirm Yes -> close. Restores balance to 0.
-- **deposits 100 EUR into the EUR account for transfer**: Accounting -> Deposit -> amount 100, ref ABC-T01 -> Submit -> confirm Yes -> close. Funds the source account for transfer.
-- **transfers 100 EUR to the USD account at rate 1.18**: Accounting -> Transfer -> verifies rate field is readonly with EUR/EUR label (same-ccy initial state) -> changes dest picker to the client USD account (Test House / office / All clients / client) -> verifies rate label updates to "Rate EUR/USD" and field becomes editable -> fills amount 100, rate 1.18 -> Submit -> confirm Yes -> close.
+account; `afterAll` tears the subtree down. Net effect on balances is zero across all the tests.
+Each accepted operation checks the amount in the confirmation, waits for the server's answer (200), and then
+checks the new balance in the dialog before it closes the dialog.
+- **deposit dialog opens and submits**: Accounting -> Deposit -> amount 100, ref ABC-123 -> Submit -> confirm Yes -> balance 0 to 100 EUR -> close.
+- **withdrawal dialog shows negative amount and completes**: Accounting -> Withdrawal -> amount 100, shown in red, ref ABC-456 -> Submit -> the confirmation says -100 -> Yes -> balance 100 to 0 EUR -> close.
+- **a withdrawal over the balance is refused**: Accounting -> Withdrawal of 100 at balance 0 -> Submit -> confirm Yes -> the server answers 4xx, a dialog says "Insufficient balance" -> OK -> Refresh -> the balance is still 0 -> close.
+- **deposits 100 EUR into the EUR account for transfer**: Accounting -> Deposit -> amount 100, ref ABC-T01 -> Submit -> confirm Yes -> balance 0 to 100 EUR -> close. Funds the source account for transfer.
+- **transfers 100 EUR to the USD account at rate 1.18**: Accounting -> Transfer -> verifies rate field is readonly with EUR/EUR label (same-ccy initial state) -> changes dest picker to the client USD account (Test House / office / All clients / client) -> verifies rate label updates to "Rate EUR/USD" and field becomes editable -> fills amount 100, rate 1.18 -> Submit -> the confirmation says -100 -> Yes -> source 0 EUR, destination 118 USD -> close.
   Select dialog: descends by explicit `[aria-level]` (Test House=2, office=3, All clients=4, client=5, account=6) with click + ArrowRight per level (dblclick causes an expand/collapse race on the toggle icon), disambiguating the virtual folders that repeat across depths.
-- **withdraws 118 USD from the USD account**: selects the office tree node, descends the list pane (All clients -> client), selects the USD account; Accounting -> Withdrawal -> amount 118, ref ABC-T02 -> Submit -> confirm Yes -> close. Restores both accounts to 0.
+- **withdraws 118 USD from the USD account**: selects the office tree node, descends the list pane (All clients -> client), selects the USD account; Accounting -> Withdrawal -> amount 118, ref ABC-T02 -> Submit -> the confirmation says -118 -> Yes -> balance 118 to 0 USD -> close. Both accounts are at 0.
 
 Main-tree navigation for the mutating specs descends the **list pane** for the folder/user
 levels (the list shows only the active node's direct children), avoiding the tree's

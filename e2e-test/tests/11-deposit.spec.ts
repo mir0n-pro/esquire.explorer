@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 import { keycloakLogin } from '../helpers/auth';
 import { navigateTo, listInto } from '../helpers/tree';
 import { setupHouse, teardownHouse, House, TEST_HOUSE_NAME } from '../helpers/testHouse';
@@ -7,8 +7,9 @@ import { setupHouse, teardownHouse, House, TEST_HOUSE_NAME } from '../helpers/te
 // under the Test House. beforeAll builds its own office with a merchant user + EUR account
 // (the source) and a client user + USD account (the destination) via the /api proxy, and
 // afterAll tears the whole subtree down (accounts under Test House purge their history on
-// delete). Net effect on balances is zero across all five tests; net effect on the tree is
+// delete). Net effect on balances is zero across all the tests; net effect on the tree is
 // nothing (fixture created then removed). No dependence on seed accounts 10011/10012.
+// Each operation waits for the server's answer and then for the new balance in the dialog.
 test.describe.serial('accounting lifecycle: deposit -> withdrawal -> transfer -> withdrawal', () => {
   let page: Page;
   let house: House;
@@ -37,80 +38,66 @@ test.describe.serial('accounting lifecycle: deposit -> withdrawal -> transfer ->
   });
 
   test('deposit dialog opens and submits', async () => {
-    await page.locator('button:has-text("monetization_on")').click();
-    await page.locator('[mat-menu-item]:has-text("Deposit")').click();
-
-    const dialog = page.locator('mat-dialog-container');
-    await expect(dialog).toBeVisible({ timeout: 5000 });
-    await expect(dialog.locator('mat-toolbar')).toContainText('Deposit');
+    const dialog = await openAccounting(page, 'Deposit');
     await expect(dialog.locator('esq-acct-picker')).toBeVisible({ timeout: 5000 });
+    await expectBalance(dialog, 0, 'EUR', '0.00');
 
-    await dialog.locator('input.esq-number-input').first().fill('100');
-    await dialog.locator('input.esq-number-input').first().press('Tab');
-    await dialog.locator('input[type="text"]:not(.esq-number-input)').first().fill('ABC-123');
+    await fillOperation(dialog, '100', 'ABC-123');
+    await submitAccepted(page, dialog, '100.00');
 
-    await expect(dialog.locator('.esq-acct-submit-btn')).toBeEnabled({ timeout: 3000 });
-    await dialog.locator('.esq-acct-submit-btn').click();
-
-    await expect(page.locator('button:has-text("Yes")')).toBeVisible({ timeout: 3000 });
-    await page.locator('button:has-text("Yes")').click();
-    await expect(page.locator('mat-dialog-container')).toHaveCount(1, { timeout: 5000 });
-    await dialog.locator('button[matTooltip="Close"]').click();
-    await expect(page.locator('mat-dialog-container')).toHaveCount(0, { timeout: 5000 });
+    await expectBalance(dialog, 0, 'EUR', '100.00');
+    await closeAccounting(page, dialog);
   });
 
   test('withdrawal dialog shows negative amount and completes', async () => {
-    await page.locator('button:has-text("monetization_on")').click();
-    await page.locator('[mat-menu-item]:has-text("Withdrawal")').click();
+    const dialog = await openAccounting(page, 'Withdrawal');
+    await expectBalance(dialog, 0, 'EUR', '100.00');
 
-    const dialog = page.locator('mat-dialog-container');
-    await expect(dialog).toBeVisible({ timeout: 5000 });
-    await expect(dialog.locator('mat-toolbar')).toContainText('Withdrawal');
+    await fillOperation(dialog, '100', 'ABC-456');
+    await expect(dialog.locator('.esq-amount-negative input.esq-number-input')).toHaveCSS('color', 'rgb(255, 0, 0)');
+    await submitAccepted(page, dialog, '-100.00');
 
-    // Wait for the amount input to render (the acct-picker loads the selected account first);
-    // otherwise a slow account-detail load races the fill.
-    await expect(dialog.locator('input.esq-number-input').first()).toBeVisible({ timeout: 15000 });
-    await dialog.locator('input.esq-number-input').first().fill('100');
-    await dialog.locator('input.esq-number-input').first().press('Tab');
-    await dialog.locator('input[type="text"]:not(.esq-number-input)').first().fill('ABC-456');
-    await dialog.locator('.esq-acct-submit-btn').click();
+    await expectBalance(dialog, 0, 'EUR', '0.00');
+    await closeAccounting(page, dialog);
+  });
 
-    await expect(page.locator('button:has-text("Yes")')).toBeVisible({ timeout: 3000 });
-    await page.locator('button:has-text("Yes")').click();
-    await expect(page.locator('mat-dialog-container')).toHaveCount(1, { timeout: 5000 });
-    await dialog.locator('button[matTooltip="Close"]').click();
-    await expect(page.locator('mat-dialog-container')).toHaveCount(0, { timeout: 5000 });
+  test('a withdrawal over the balance is refused', async () => {
+    const dialog = await openAccounting(page, 'Withdrawal');
+    await expectBalance(dialog, 0, 'EUR', '0.00');
+
+    await fillOperation(dialog, '100', 'ABC-789');
+    const status = await submitOperation(page, dialog, '-100.00');
+    expect(status).toBeGreaterThanOrEqual(400);
+    expect(status).toBeLessThan(500);
+
+    const refusal = page.locator('mat-dialog-container', { hasText: 'Insufficient balance' });
+    await expect(refusal).toBeVisible({ timeout: 5000 });
+    await refusal.getByRole('button', { name: 'OK', exact: true }).click();
+    await expect(refusal).toHaveCount(0, { timeout: 5000 });
+
+    // the balance is read again from the server
+    const reread = page.waitForResponse(res => res.url().includes('/esq-cmd?') && res.request().method() === 'GET');
+    await dialog.getByRole('button', { name: 'Refresh', exact: true }).click();
+    expect((await reread).status()).toBe(200);
+    await expectBalance(dialog, 0, 'EUR', '0.00');
+    await closeAccounting(page, dialog);
   });
 
   test('deposits 100 EUR into the EUR account for transfer', async () => {
-    await page.locator('button:has-text("monetization_on")').click();
-    await page.locator('[mat-menu-item]:has-text("Deposit")').click();
+    const dialog = await openAccounting(page, 'Deposit');
+    await expectBalance(dialog, 0, 'EUR', '0.00');
 
-    const dialog = page.locator('mat-dialog-container');
-    await expect(dialog).toBeVisible({ timeout: 5000 });
+    await fillOperation(dialog, '100', 'ABC-T01');
+    await submitAccepted(page, dialog, '100.00');
 
-    await dialog.locator('input.esq-number-input').first().fill('100');
-    await dialog.locator('input.esq-number-input').first().press('Tab');
-    await dialog.locator('input[type="text"]:not(.esq-number-input)').first().fill('ABC-T01');
-
-    await expect(dialog.locator('.esq-acct-submit-btn')).toBeEnabled({ timeout: 3000 });
-    await dialog.locator('.esq-acct-submit-btn').click();
-
-    await expect(page.locator('button:has-text("Yes")')).toBeVisible({ timeout: 3000 });
-    await page.locator('button:has-text("Yes")').click();
-    await expect(page.locator('mat-dialog-container')).toHaveCount(1, { timeout: 5000 });
-    await dialog.locator('button[matTooltip="Close"]').click();
-    await expect(page.locator('mat-dialog-container')).toHaveCount(0, { timeout: 5000 });
+    await expectBalance(dialog, 0, 'EUR', '100.00');
+    await closeAccounting(page, dialog);
   });
 
   test('transfers 100 EUR to the USD account at rate 1.18', async () => {
-    await page.locator('button:has-text("monetization_on")').click();
-    await page.locator('[mat-menu-item]:has-text("Transfer")').click();
-
-    const dialog = page.locator('mat-dialog-container');
-    await expect(dialog).toBeVisible({ timeout: 5000 });
-    await expect(dialog.locator('mat-toolbar')).toContainText('Transfer');
+    const dialog = await openAccounting(page, 'Transfer');
     await expect(dialog.locator('esq-acct-picker').first()).toBeVisible({ timeout: 5000 });
+    await expectBalance(dialog, 0, 'EUR', '100.00');
 
     // same-ccy initial state: rate is readonly, label shows EUR/EUR
     const rateInput = dialog.locator('[data-field="rate"]');
@@ -137,18 +124,15 @@ test.describe.serial('accounting lifecycle: deposit -> withdrawal -> transfer ->
     // cross-ccy: rate editable, label shows EUR/USD
     await expect(dialog.locator('b:has-text("Rate EUR/USD")')).toBeVisible({ timeout: 3000 });
     await expect(rateInput).not.toHaveAttribute('readonly');
+    await expectBalance(dialog, 1, 'USD', '0.00');
 
     await dialog.locator('input.esq-number-input').first().fill('100');
     await rateInput.fill('1.18');
+    await submitAccepted(page, dialog, '-100.00');
 
-    await expect(dialog.locator('.esq-acct-submit-btn')).toBeEnabled({ timeout: 3000 });
-    await dialog.locator('.esq-acct-submit-btn').click();
-
-    await expect(page.locator('button:has-text("Yes")')).toBeVisible({ timeout: 3000 });
-    await page.locator('button:has-text("Yes")').click();
-    await expect(page.locator('mat-dialog-container')).toHaveCount(1, { timeout: 5000 });
-    await dialog.locator('button[matTooltip="Close"]').click();
-    await expect(page.locator('mat-dialog-container')).toHaveCount(0, { timeout: 5000 });
+    await expectBalance(dialog, 0, 'EUR', '0.00');
+    await expectBalance(dialog, 1, 'USD', '118.00');
+    await closeAccounting(page, dialog);
   });
 
   test('withdraws 118 USD from the USD account', async () => {
@@ -163,27 +147,65 @@ test.describe.serial('accounting lifecycle: deposit -> withdrawal -> transfer ->
     await accountRow.waitFor({ timeout: 5000 });
     await accountRow.click();
 
-    await page.locator('button:has-text("monetization_on")').click();
-    await page.locator('[mat-menu-item]:has-text("Withdrawal")').click();
+    const dialog = await openAccounting(page, 'Withdrawal');
+    await expectBalance(dialog, 0, 'USD', '118.00');
 
-    const dialog = page.locator('mat-dialog-container');
-    await expect(dialog).toBeVisible({ timeout: 5000 });
-    await expect(dialog.locator('mat-toolbar')).toContainText('Withdrawal');
+    await fillOperation(dialog, '118', 'ABC-T02');
+    await submitAccepted(page, dialog, '-118.00');
 
-    await dialog.locator('input.esq-number-input').first().fill('118');
-    await dialog.locator('input.esq-number-input').first().press('Tab');
-    await dialog.locator('input[type="text"]:not(.esq-number-input)').first().fill('ABC-T02');
-
-    await expect(dialog.locator('.esq-acct-submit-btn')).toBeEnabled({ timeout: 3000 });
-    await dialog.locator('.esq-acct-submit-btn').click();
-
-    await expect(page.locator('button:has-text("Yes")')).toBeVisible({ timeout: 3000 });
-    await page.locator('button:has-text("Yes")').click();
-    await expect(page.locator('mat-dialog-container')).toHaveCount(1, { timeout: 5000 });
-    await dialog.locator('button[matTooltip="Close"]').click();
-    await expect(page.locator('mat-dialog-container')).toHaveCount(0, { timeout: 5000 });
+    await expectBalance(dialog, 0, 'USD', '0.00');
+    await closeAccounting(page, dialog);
   });
 });
+
+// Open Accounting -> <operation> for the selected account.
+async function openAccounting(page: Page, operation: string): Promise<Locator> {
+  await page.locator('button:has-text("monetization_on")').click();
+  await page.locator(`[mat-menu-item]:has-text("${operation}")`).click();
+  const dialog = page.locator('mat-dialog-container', { has: page.locator('.esq-acct-submit-btn') });
+  await expect(dialog).toBeVisible({ timeout: 5000 });
+  await expect(dialog.locator('mat-toolbar')).toContainText(operation);
+  return dialog;
+}
+
+// The currency and the balance an account picker shows. The picker reads them from the server when the
+// dialog opens and again after an accepted operation.
+async function expectBalance(dialog: Locator, picker: number, ccy: string, balance: string): Promise<void> {
+  const acct = dialog.locator('esq-acct-picker').nth(picker);
+  await expect(acct.locator('.esq-acct-ccy')).toHaveText(ccy, { timeout: 15000 });
+  await expect(acct.locator('.esq-acct-balance')).toHaveText(balance, { timeout: 15000 });
+}
+
+async function fillOperation(dialog: Locator, amount: string, reference: string): Promise<void> {
+  await dialog.locator('input.esq-number-input').first().fill(amount);
+  await dialog.locator('input.esq-number-input').first().press('Tab');
+  await dialog.locator('input[type="text"]:not(.esq-number-input)').first().fill(reference);
+}
+
+// Submit, check the amount in the confirmation, answer Yes, and return the HTTP status of the server's answer.
+//xxx: the dialog can be closed while the operation still runs, and then the next operation can overtake it
+async function submitOperation(page: Page, dialog: Locator, amount: string): Promise<number> {
+  await expect(dialog.locator('.esq-acct-submit-btn')).toBeEnabled({ timeout: 3000 });
+  await dialog.locator('.esq-acct-submit-btn').click();
+  const confirm = page.locator('mat-dialog-container', { hasText: 'Are you sure to continue?' });
+  await expect(confirm).toBeVisible({ timeout: 3000 });
+  await expect(confirm).toContainText(`: ${amount}`);
+  const answer = page.waitForResponse(res => res.url().includes('/esq-acct') && res.request().method() === 'POST');
+  await confirm.getByRole('button', { name: 'Yes', exact: true }).click();
+  const ret = (await answer).status();
+  await expect(confirm).toHaveCount(0, { timeout: 5000 });
+  return ret;
+}
+
+async function submitAccepted(page: Page, dialog: Locator, amount: string): Promise<void> {
+  expect(await submitOperation(page, dialog, amount)).toBe(200);
+}
+
+async function closeAccounting(page: Page, dialog: Locator): Promise<void> {
+  await expect(page.locator('mat-dialog-container')).toHaveCount(1, { timeout: 5000 });
+  await dialog.locator('button[matTooltip="Close"]').click();
+  await expect(page.locator('mat-dialog-container')).toHaveCount(0, { timeout: 5000 });
+}
 
 // Select a node at a specific aria-level in the account-select dialog tree and ensure it
 // is expanded (ArrowRight expands without the toggle-icon dblclick race). Targeting by
