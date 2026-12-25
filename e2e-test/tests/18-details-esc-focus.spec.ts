@@ -21,7 +21,7 @@ test('Details on seeded admin Test House/Test Driver: a single ESC closes the di
 
   // Expand root (Esquire), then DESCEND into Test House (dblclick = navigate into, so the list
   // pane switches to Test House's children -- single-click only selects, it does not advance
-  // the path bar). Then descend the "All admin-s" virtual folder in the list pane.
+  // the path bar). Then descend the "All Admin-s" virtual folder in the list pane.
   const root = page.locator('mat-tree-node').first();
   await root.waitFor({ timeout: 10000 });
   await root.dblclick();
@@ -29,7 +29,7 @@ test('Details on seeded admin Test House/Test Driver: a single ESC closes the di
   await testHouse.waitFor({ timeout: 10000 });
   await testHouse.dblclick();
   await expect(page.locator('.esq-path-bar')).toContainText(TEST_HOUSE_NAME, { timeout: 10000 });
-  await listInto(page, 'All admin-s');
+  await listInto(page, 'All Admin-s');
 
   // Select the seeded "Test Driver" admin by its exact text.
   const row = page.locator('tr[mat-row]')

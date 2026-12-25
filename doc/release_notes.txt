@@ -1,6 +1,12 @@
 Esquire Frameworks(tm) 2.0
 Esquire Explorer (frontend)
 
+v2.0.6-2612.2419  v2.0.6 -- T5: the landing page shows the domain apart from the framework
+    :Fix:         e2e 18-details-esc-focus opens the folder by its name in the kinds file, All Admin-s
+    :Doc:         the landing 
+    Components:   frontend,
+                  e2e
+
 v2.0.5-2612.1500  v2.0.5 -- T10: the library 2.0.5 names no account
     :Refactoring: the account picker finds an account by its biz family
     :Refactoring: the account picker's styles moved here from the library

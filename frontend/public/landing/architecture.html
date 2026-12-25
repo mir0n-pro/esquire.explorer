@@ -1,5 +1,11 @@
             <h2>Current Architecture</h2>
-            <img class="landing-arch-diagram" src="/img/ComponentModel.png?v=204" alt="Esquire Component Model"/>
+            <img class="landing-arch-diagram" src="/img/ComponentModel.png?v=206" alt="Esquire Component Model"/>
+
+            <p>
+              The light orange parts are the domain: pacman, the accounting example. Domain logic is
+              pluggable. It is a library of its own, <strong>pacman.lib</strong>, and each service that runs
+              domain code loads it next to its own.
+            </p>
 
             <p>
               Three public hosts:
@@ -24,32 +30,32 @@
             </p>
 
             <h3>Esq2025
-              <img src="/logo/postgres.svg" alt="Postgres" height="20" style="vertical-align:middle">&nbsp;
-              <img src="/logo/oracle.svg" alt="Oracle" height="20" style="vertical-align:middle">&nbsp;
-              <img src="/logo/RDS-cd.svg" alt="Amazon RDS" height="20" style="vertical-align:middle">&nbsp;
-              <img src="/logo/aurora-cd.svg" alt="Amazon Aurora" height="20" style="vertical-align:middle"></h3>
+              <img src="/logo/postgres.svg" alt="Postgres" title="PostgreSQL" height="20" style="vertical-align:middle">&nbsp;
+              <img src="/logo/oracle.svg" alt="Oracle" title="Oracle Database" height="20" style="vertical-align:middle">&nbsp;
+              <img src="/logo/RDS-cd.svg" alt="Amazon RDS" title="Amazon RDS" height="20" style="vertical-align:middle">&nbsp;
+              <img src="/logo/aurora-cd.svg" alt="Amazon Aurora" title="Amazon Aurora" height="20" style="vertical-align:middle"></h3>
             <p>The database; persistent store for all entity data, transactions,
                permissions, configuration parameters, and the audit log (when triggers are enabled).
                <br><br>Supported databases: Postgres, Oracle. With AWS you can use RDS for PostgreSQL or
                Aurora PostgreSQL.</p>
 
             <h3>Esq2025 audit
-              <img src="/logo/postgres.svg" alt="Postgres" height="20" style="vertical-align:middle"> &nbsp;
-              <img src="/logo/oracle.svg" alt="Oracle" height="20" style="vertical-align:middle">&nbsp;
-              <img src="/logo/RDS-cd.svg" alt="Amazon RDS" height="20" style="vertical-align:middle">&nbsp;
-              <img src="/logo/aurora-cd.svg" alt="Amazon Aurora" height="20" style="vertical-align:middle"></h3>
+              <img src="/logo/postgres.svg" alt="Postgres" title="PostgreSQL" height="20" style="vertical-align:middle"> &nbsp;
+              <img src="/logo/oracle.svg" alt="Oracle" title="Oracle Database" height="20" style="vertical-align:middle">&nbsp;
+              <img src="/logo/RDS-cd.svg" alt="Amazon RDS" title="Amazon RDS" height="20" style="vertical-align:middle">&nbsp;
+              <img src="/logo/aurora-cd.svg" alt="Amazon Aurora" title="Amazon Aurora" height="20" style="vertical-align:middle"></h3>
             <p>Optional; a separate database (Oracle or Postgres) holding the entity audit log
                (<code>*_log</code> tables), so audit writes never touch the operational Esq2025.</p>
 
             <h3>Messaging Bus
-              <img src="/logo/activemq.png" alt="ActiveMQ" height="20" style="vertical-align:middle">
-              <img src="/logo/redis.svg" alt="Redis" height="20" style="vertical-align:middle">&nbsp;
-              <img src="/logo/kafka.svg" alt="Kafka" height="20" style="vertical-align:middle">&nbsp;
-              <img src="/logo/MQ-cd.svg" alt="Amazon MQ" height="20" style="vertical-align:middle">&nbsp;
-              <img src="/logo/sns-cd.svg" alt="Amazon SNS" height="20" style="vertical-align:middle">&nbsp;
-              <img src="/logo/sqs-cd.svg" alt="Amazon SQS" height="20" style="vertical-align:middle">&nbsp;
-              <img src="/logo/kinesis-cd.svg" alt="Amazon Kinesis" height="20" style="vertical-align:middle">&nbsp;
-              <img src="/logo/msk-cd.svg" alt="Amazon MSK" height="20" style="vertical-align:middle"></h3>
+              <img src="/logo/activemq.png" alt="ActiveMQ" title="ActiveMQ: a message broker" height="20" style="vertical-align:middle">
+              <img src="/logo/redis.svg" alt="Redis" title="Redis" height="20" style="vertical-align:middle">&nbsp;
+              <img src="/logo/kafka.svg" alt="Kafka" title="Apache Kafka" height="20" style="vertical-align:middle">&nbsp;
+              <img src="/logo/MQ-cd.svg" alt="Amazon MQ" title="Amazon MQ" height="20" style="vertical-align:middle">&nbsp;
+              <img src="/logo/sns-cd.svg" alt="Amazon SNS" title="Amazon SNS" height="20" style="vertical-align:middle">&nbsp;
+              <img src="/logo/sqs-cd.svg" alt="Amazon SQS" title="Amazon SQS" height="20" style="vertical-align:middle">&nbsp;
+              <img src="/logo/kinesis-cd.svg" alt="Amazon Kinesis" title="Amazon Kinesis" height="20" style="vertical-align:middle">&nbsp;
+              <img src="/logo/msk-cd.svg" alt="Amazon MSK" title="Amazon MSK: managed Kafka" height="20" style="vertical-align:middle"></h3>
             <p>Five logical channels:
                <br> - <i>Request-Response Bus</i> &mdash; carries account commands from the two gates to
                  paacMan, and each gate's question about a caller's rights to keySmith; the answers come back on it
@@ -64,19 +70,20 @@
                <br><br>Supported messaging vendors / brokers: ActiveMQ, Kafka or Redis. With AWS you can use
                SNS, SQS, Kinesis, MQ for ActiveMQ or MSK (managed Kafka).</p>
 
-            <h3>paacMan &mdash; Personal Account Manager
-              <img src="/logo/java.svg" alt="Java" height="20" style="vertical-align:middle">
-              <img src="/logo/spring-boot.svg" alt="Spring Boot" height="20" style="vertical-align:middle">
-              <img src="/logo/pac-man.svg" alt="pacMan" height="22" style="vertical-align:middle"></h3>
-            <p>The accounting service; manages account balance operations: deposit, withdrawal,
-               cross-currency transfer; the place where business logic lives; all other services
-               exist to support it. It takes its commands from the gateway over the Biz bus.</p>
+            <h3>paacMan &mdash; Primitive Accounting Manager
+              <img src="/logo/java.svg" alt="Java" title="Java" height="20" style="vertical-align:middle">
+              <img src="/logo/spring-boot.svg" alt="Spring Boot" title="Spring Boot" height="20" style="vertical-align:middle">
+              <img src="/logo/pac-man.svg" alt="pacMan" title="paacMan: the accounting service of the domain example" height="22" style="vertical-align:middle"></h3>
+            <p>Domain specific: the accounting service of the domain example. Primitive Accounting Manager;
+               manages account balance operations: deposit, withdrawal, cross-currency transfer. It takes
+               its commands from the gateway and blinkyPostern over the Request-Response Bus.</p>
 
             <h3>bizTree
-              <img src="/logo/java.svg" alt="Java" height="20" style="vertical-align:middle">
-              <img src="/logo/spring-boot.svg" alt="Spring Boot" height="20" style="vertical-align:middle">&nbsp;
-              <img src="/logo/h2.svg" alt="H2" height="20" style="vertical-align:middle">&nbsp;
-              <img src="/logo/bizTree.png" alt="bizTree" height="20" style="vertical-align:middle"></h3>
+              <img src="/logo/java.svg" alt="Java" title="Java" height="20" style="vertical-align:middle">
+              <img src="/logo/spring-boot.svg" alt="Spring Boot" title="Spring Boot" height="20" style="vertical-align:middle">&nbsp;
+              <img src="/logo/h2.svg" alt="H2" title="H2: the in-memory cache database" height="20" style="vertical-align:middle">&nbsp;
+              <img src="/logo/bizTree.png" alt="bizTree" title="bizTree: the entity tree cache service" height="20" style="vertical-align:middle">&nbsp;
+              <img src="/logo/pacman.lib.svg" alt="pacman.lib" title="pacman.lib: the domain business logic plugin" height="20" style="vertical-align:middle"></h3>
             <p>The entity tree service; maintains an in-memory cache of the business entity tree;
                serves tree navigation to the frontend; stays current by consuming the broadcast bus.
                It is a <strong>recoverable cache service</strong>: a two-buffer
@@ -85,48 +92,51 @@
                event missed while the service was down is reconciled automatically, with no restart.</p>
 
             <h3>enyMan &mdash; Entity Manager
-              <img src="/logo/java.svg" alt="Java" height="20" style="vertical-align:middle">
-                <img src="/logo/spring-boot.svg" alt="Spring Boot" height="20" style="vertical-align:middle">
-              <img src="/logo/enyMan.3.png" alt="Spring Boot" height="24" style="vertical-align:middle"></h3>
+              <img src="/logo/java.svg" alt="Java" title="Java" height="20" style="vertical-align:middle">
+                <img src="/logo/spring-boot.svg" alt="Spring Boot" title="Spring Boot" height="20" style="vertical-align:middle">
+              <img src="/logo/enyMan.3.png" alt="Spring Boot" title="enyMan: the entity manager" height="24" style="vertical-align:middle">&nbsp;
+              <img src="/logo/pacman.lib.svg" alt="pacman.lib" title="pacman.lib: the domain business logic plugin" height="20" style="vertical-align:middle"></h3>
             <p>Manages organizations and users; handles create, update, delete, and move operations;
                publishes entity change events to the entity broadcast bus and also receives from it
                &mdash; a two-way link, so the redundant copies stay coordinated, each aware of the
                entity changes the other makes.</p>
 
             <h3>keySmith
-              <img src="/logo/java.svg" alt="Java" height="20" style="vertical-align:middle">
-              <img src="/logo/spring-boot.svg" alt="Spring Boot" height="20" style="vertical-align:middle">
-              <img src="/logo/keySmith.3.png" alt="keySmith" height="36" style="vertical-align:middle"></h3>
+              <img src="/logo/java.svg" alt="Java" title="Java" height="20" style="vertical-align:middle">
+              <img src="/logo/spring-boot.svg" alt="Spring Boot" title="Spring Boot" height="20" style="vertical-align:middle">
+              <img src="/logo/keySmith.3.png" alt="keySmith" title="keySmith: roles and permissions" height="36" style="vertical-align:middle"></h3>
             <p>The access profile service; keeps each user's login, email, roles and sign-in state;
                answers the gates on the Request-Response Bus when they ask what a caller may do; publishes sign-in
                changes to the IAM bus, and tells the gateways over the Claim Broadcast Bus when a user's rights
                change.</p>
 
             <h3>kcMaster
-              <img src="/logo/java.svg" alt="Java" height="20" style="vertical-align:middle">
-              <img src="/logo/spring-boot.svg" alt="Spring Boot" height="20" style="vertical-align:middle">
-              <img src="/logo/kcMaster.png" alt="kcMaster" height="20" style="vertical-align:middle"></h3>
+              <img src="/logo/java.svg" alt="Java" title="Java" height="20" style="vertical-align:middle">
+              <img src="/logo/spring-boot.svg" alt="Spring Boot" title="Spring Boot" height="20" style="vertical-align:middle">
+              <img src="/logo/kcMaster.png" alt="kcMaster" title="kcMaster: the Keycloak user writer" height="20" style="vertical-align:middle"></h3>
             <p>Keycloak sync coordinator; the only service that writes to Keycloak directly; consumes
                sign-in commands from the IAM bus and executes create / update / delete in the IAM: the
                login, the email and the sign-in state. Esquire's own data stays in Esq2025.</p>
 
             <h3>auKeep
-              <img src="/logo/java.svg" alt="Java" height="20" style="vertical-align:middle">
-              <img src="/logo/spring-boot.svg" alt="Spring Boot" height="20" style="vertical-align:middle">&nbsp;
-              <img src="/logo/keep.svg" alt="x-rod" height="20" style="vertical-align:middle"></h3>
+              <img src="/logo/java.svg" alt="Java" title="Java" height="20" style="vertical-align:middle">
+              <img src="/logo/spring-boot.svg" alt="Spring Boot" title="Spring Boot" height="20" style="vertical-align:middle">&nbsp;
+              <img src="/logo/keep.svg" alt="auKeep" title="auKeep: the audit consumer" height="20" style="vertical-align:middle">&nbsp;
+              <img src="/logo/pacman.lib.svg" alt="pacman.lib" title="pacman.lib: the domain business logic plugin" height="20" style="vertical-align:middle"></h3>
             <p>Optional; the audit consumer service that drains the Audit Broadcast Bus and writes
                the <code>*_log</code> tables.</p>
 
             <h3>Redis DB
-              <img src="/logo/redis.svg" alt="Redis" height="20" style="vertical-align:middle"></h3>
+              <img src="/logo/redis.svg" alt="Redis" title="Redis" height="20" style="vertical-align:middle"></h3>
             <p>Optional; the alternative non-SQL (document-DB) audit sink &mdash; the Redis stream
                itself holds the audit trail (the stream is the log). Feeding it from the Kafka transport needs
                one extra component, a <b>Kafka Connect Redis Sink</b>.</p>
 
             <h3>gateway
-              <img src="/logo/java.svg" alt="Java" height="20" style="vertical-align:middle">
-              <img src="/logo/spring-boot.svg" alt="Spring Boot" height="20" style="vertical-align:middle">&nbsp;
-              <img src="/logo/gateway.svg" alt="Gateway" height="20" style="vertical-align:middle"></h3>
+              <img src="/logo/java.svg" alt="Java" title="Java" height="20" style="vertical-align:middle">
+              <img src="/logo/spring-boot.svg" alt="Spring Boot" title="Spring Boot" height="20" style="vertical-align:middle">&nbsp;
+              <img src="/logo/gateway.svg" alt="Gateway" title="gateway: the REST API gate" height="20" style="vertical-align:middle">&nbsp;
+              <img src="/logo/pacman.lib.svg" alt="pacman.lib" title="pacman.lib: the domain business logic plugin" height="20" style="vertical-align:middle"></h3>
             <p>Spring Cloud Gateway; the API router; routes requests to the appropriate backend
                service by path and entity kind; validates JWT tokens on every request. The token names
                the caller; the gateway asks keySmith over the message bus what that caller may see and do, keeps the answer
@@ -137,11 +147,10 @@
                API consumers). External callers carry their own bearer token; no BFF in the loop.</p>
 
             <h3>blinkyPostern
-              <img src="/logo/java.svg" alt="Java" height="20" style="vertical-align:middle">
-              <img src="/logo/spring-boot.svg" alt="Spring Boot" height="20" style="vertical-align:middle">&nbsp;
-              <img src="/logo/blinkyPostern.svg" alt="blinkyPostern" height="22" style="vertical-align:middle">&nbsp;
-              <img src="/logo/WebSocket.svg" alt="WebSocket" height="20" style="vertical-align:middle"></h3>
-            <p>The WebSocket gate of the blinky app, next to the gateway; reachable at
+              <img src="/logo/java.svg" alt="Java" title="Java" height="20" style="vertical-align:middle">
+              <img src="/logo/spring-boot.svg" alt="Spring Boot" title="Spring Boot" height="20" style="vertical-align:middle">&nbsp;
+              <img src="/logo/blinkyPostern.svg" alt="blinkyPostern" title="blinkyPostern: the WebSocket gate of the domain example" height="22" style="vertical-align:middle"></h3>
+            <p>Domain specific: the WebSocket gate of the domain example, next to the gateway; reachable at
                <strong>blinky.esquire.mir0n.pro</strong>. A caller signs in once per socket with a bearer
                token; the postern asks keySmith what the caller may do, as the gateway does, and lets in
                only a holder of the app role BLINKY. Each money command on the socket goes over the message
@@ -149,13 +158,13 @@
                answer comes back on the same socket. Only money commands pass; reads stay on REST.</p>
 
             <h3>Keycloak
-              <img src="/logo/keycloak.png" alt="Keycloak" height="20" style="vertical-align:middle"></h3>
+              <img src="/logo/keycloak.png" alt="Keycloak" title="Keycloak: the identity server" height="20" style="vertical-align:middle"></h3>
             <p>External IAM; signs users in and issues JWT access tokens that name the user; holds the
                login, the email and the credential, including TOTP, and no Esquire data; runs as a
                containerized service.</p>
 
             <h3>Esquire Explorer Backend (BFF)
-              <img src="/logo/node.js.svg" alt="Node.js" height="20" style="vertical-align:middle"></h3>
+              <img src="/logo/node.js.svg" alt="Node.js" title="Node.js" height="20" style="vertical-align:middle"></h3>
             <p>Backend-for-Frontend (Node.js); the <strong>administrative GUI entry point</strong>
                at esquire.mir0n.pro. Owns the OIDC code+PKCE flow with Keycloak (/auth/login,
                /callback, /logout, /me); proxies /api/* to the gateway with bearer injection;
@@ -165,24 +174,33 @@
                sessions are kept in the <strong>Session Store</strong> so any copy can serve any request.</p>
 
             <h3>Session Store
-              <img src="/logo/redis.svg" alt="Redis" height="20" style="vertical-align:middle"></h3>
+              <img src="/logo/redis.svg" alt="Redis" title="Redis" height="20" style="vertical-align:middle"></h3>
             <p>Optional; a Redis instance holding the BFF's login sessions, so the redundant BFF copies
                share them &mdash; any copy can serve any request. Only needed when the BFF runs as more
                than one copy; distinct from the audit-sink Redis.</p>
 
             <h3>Esquire Explorer Frontend (SPA)
-              <img src="/logo/node.js.svg" alt="Node.js" height="20" style="vertical-align:middle">
-              <img src="/logo/angular.svg" alt="Angular" height="20" style="vertical-align:middle">
-              <img src="/logo/esquire.png" alt="Esquire" height="20" style="vertical-align:middle"></h3>
-            <p>The user-facing application (Angular); tree-based entity browser and operations UI;
+              <img src="/logo/node.js.svg" alt="Node.js" title="Node.js" height="20" style="vertical-align:middle">
+              <img src="/logo/angular.svg" alt="Angular" title="Angular" height="20" style="vertical-align:middle">
+              <img src="/logo/esquire.png" alt="Esquire" title="esquire.ui: the Esquire UI library" height="20" style="vertical-align:middle"></h3>
+            <p>Domain specific: the domain example's GUI. Its Esquire part is the @mir0n-pro/esquire.ui
+               library; the accounting dialogs and dictionary handling are the domain's own.
+               The user-facing application (Angular); tree-based entity browser and operations UI;
                consumes the @mir0n-pro/esquire.ui library; communicates only with the BFF via
                same-origin /auth/* and /api/*, never directly with the gateway or Keycloak.
                Shipped baked into the BFF image; one deployable.</p>
 
             <h3>REST API
-              <img src="/logo/hauberk.svg" alt="Hauberk" height="20" style="vertical-align:middle">
-              <img src="/logo/gatling.svg" alt="Gatling" height="18" style="vertical-align:middle"></h3>
+              <img src="/logo/hauberk.svg" alt="Hauberk" title="hauberk: the load and smoke test module" height="20" style="vertical-align:middle">
+              <img src="/logo/gatling.svg" alt="Gatling" title="Gatling: the load test engine" height="18" style="vertical-align:middle"></h3>
             <p>Public REST API exposed for gatling-based load / smoke harnesses and other integrations.</p>
+
+            <h3>WebSocket API
+              <img src="/logo/blinky.svg" alt="blinky" title="blinky: the WebSocket CLI client" height="20" style="vertical-align:middle">
+              <img src="/logo/hauberk.svg" alt="Hauberk" title="hauberk: the load and smoke test module" height="20" style="vertical-align:middle">
+              <img src="/logo/gatling.svg" alt="Gatling" title="Gatling: the load test engine" height="18" style="vertical-align:middle"></h3>
+            <p>Public WebSocket API of blinkyPostern, the money-command socket, for the blinky CLI client and the
+               gatling-based load test. One sign-in per socket with a bearer token.</p>
 
             <h2 style="margin-top: 32px; border-top: 1px solid rgba(0,0,0,0.08); padding-top: 20px;">Observability Stack</h2>
             <img class="landing-arch-diagram" src="/img/o11yStack.png" alt="Esquire Observability Stack"/>
@@ -197,33 +215,33 @@
             </p>
 
             <h3>Postgres Exporter
-              <img src="/logo/postgres.svg" alt="Postgres" height="20" style="vertical-align:middle"></h3>
+              <img src="/logo/postgres.svg" alt="Postgres" title="PostgreSQL" height="20" style="vertical-align:middle"></h3>
             <p>Turns the database's own statistics into numbers the metrics store can read.</p>
 
             <h3>Prometheus
-              <img src="/logo/prometheus_logo.svg" alt="Prometheus" height="22" style="vertical-align:middle"></h3>
+              <img src="/logo/prometheus_logo.svg" alt="Prometheus" title="Prometheus: metrics" height="22" style="vertical-align:middle"></h3>
             <p>The metrics store &mdash; collects the numbers (rates, timings, counts) from every service and keeps
                their history.</p>
 
             <h3>OpenTelemetry Collector
-              <img src="/logo/OTelCollector.png" alt="OpenTelemetry Collector" height="22" style="vertical-align:middle"></h3>
+              <img src="/logo/OTelCollector.png" alt="OpenTelemetry Collector" title="OpenTelemetry Collector: traces" height="22" style="vertical-align:middle"></h3>
             <p>The traces hub &mdash; a separate service that gathers each request's trace from every service, passes
                it to the trace store, and builds the live map of which service calls which.</p>
 
             <h3>Grafana Tempo
-              <img src="/logo/tempo_logo.svg" alt="Tempo" height="22" style="vertical-align:middle"></h3>
+              <img src="/logo/tempo_logo.svg" alt="Tempo" title="Grafana Tempo: traces" height="22" style="vertical-align:middle"></h3>
             <p>The trace store &mdash; keeps each request's end-to-end trace, found by the same id as its logs.</p>
 
             <h3>Grafana Alloy
-              <img src="/logo/alloy_icon.png" alt="Alloy" height="22" style="vertical-align:middle"></h3>
+              <img src="/logo/alloy_icon.png" alt="Alloy" title="Grafana Alloy: the log collector" height="22" style="vertical-align:middle"></h3>
             <p>The log collector &mdash; gathers the log lines from every service and passes them to the log store.</p>
 
             <h3>Grafana Loki
-              <img src="/logo/loki_icon.svg" alt="Loki" height="22" style="vertical-align:middle"></h3>
+              <img src="/logo/loki_icon.svg" alt="Loki" title="Grafana Loki: logs" height="22" style="vertical-align:middle"></h3>
             <p>The log store &mdash; keeps all the logs, searchable, and serves them to the dashboard.</p>
 
             <h3>Grafana
-              <img src="/logo/grafana_icon.svg" alt="Grafana" height="22" style="vertical-align:middle"></h3>
+              <img src="/logo/grafana_icon.svg" alt="Grafana" title="Grafana: dashboards" height="22" style="vertical-align:middle"></h3>
             <p>The one screen &mdash; dashboards for logs, traces, and numbers together; because everything shares one
                id, a log line, its trace, and its numbers are one click apart.</p>
 
@@ -232,11 +250,11 @@
             <p>Running on AWS, the same three signals can go to Amazon's own tools instead.</p>
 
             <h3>AWS X-Ray
-              <img src="/logo/x-ray-cd.svg" alt="AWS X-Ray" height="22" style="vertical-align:middle"></h3>
+              <img src="/logo/x-ray-cd.svg" alt="AWS X-Ray" title="AWS X-Ray: traces" height="22" style="vertical-align:middle"></h3>
             <p>The trace store &mdash; keeps the traces and shows the path one request took through the services.</p>
 
             <h3>Amazon CloudWatch
-              <img src="/logo/cw-cd.svg" alt="Amazon CloudWatch" height="22" style="vertical-align:middle"></h3>
+              <img src="/logo/cw-cd.svg" alt="Amazon CloudWatch" title="Amazon CloudWatch: metrics and logs" height="22" style="vertical-align:middle"></h3>
             <p>The numbers and the logs &mdash; keeps the metrics and the log lines, searchable, and draws the
                dashboards.</p>
 
@@ -273,26 +291,28 @@
               paying for a large one, and it is a deployment choice, reversible at any time.
             </p>
 
-            <img class="landing-arch-diagram" src="/img/ComponentModel.Compact.png?v=204" alt="Esquire Component Model, compact shape"/>
+            <img class="landing-arch-diagram" src="/img/ComponentModel.Compact.png?v=206" alt="Esquire Component Model, compact shape"/>
 
             <h3>Mesnie
-              <img src="/logo/java.svg" alt="Java" height="20" style="vertical-align:middle">&nbsp;
-              <img src="/logo/spring-boot.svg" alt="Spring Boot" height="20" style="vertical-align:middle">&nbsp;
-              <img src="/logo/mesnie.svg" alt="Mesnie" height="22" style="vertical-align:middle">&nbsp;
-              <img src="/logo/enyMan.3.png" alt="enyMan" height="22" style="vertical-align:middle">&nbsp;
-              <img src="/logo/keySmith.3.png" alt="keySmith" height="22" style="vertical-align:middle">&nbsp;
-              <img src="/logo/kcMaster.png" alt="kcMaster" height="22" style="vertical-align:middle"></h3>
+              <img src="/logo/java.svg" alt="Java" title="Java" height="20" style="vertical-align:middle">&nbsp;
+              <img src="/logo/spring-boot.svg" alt="Spring Boot" title="Spring Boot" height="20" style="vertical-align:middle">&nbsp;
+              <img src="/logo/mesnie.svg" alt="Mesnie" title="Mesnie: the compact core program" height="22" style="vertical-align:middle">&nbsp;
+              <img src="/logo/enyMan.3.png" alt="enyMan" title="enyMan: the entity manager" height="22" style="vertical-align:middle">&nbsp;
+              <img src="/logo/keySmith.3.png" alt="keySmith" title="keySmith: roles and permissions" height="22" style="vertical-align:middle">&nbsp;
+              <img src="/logo/kcMaster.png" alt="kcMaster" title="kcMaster: the Keycloak user writer" height="22" style="vertical-align:middle">&nbsp;
+              <img src="/logo/pacman.lib.svg" alt="pacman.lib" title="pacman.lib: the domain business logic plugin" height="20" style="vertical-align:middle"></h3>
             <p>The write side in one program: the entity manager, the identity service and the Keycloak agent.
                Identity work that used to travel over the message bus is a call inside the program, so a whole
                round trip disappears while the commands and the events on the outside stay the same.</p>
 
             <h3>gateWard
-              <img src="/logo/java.svg" alt="Java" height="20" style="vertical-align:middle">&nbsp;
-              <img src="/logo/spring-boot.svg" alt="Spring Boot" height="20" style="vertical-align:middle">&nbsp;
-              <img src="/logo/gateward.svg" alt="gateWard" height="22" style="vertical-align:middle">&nbsp;
-              <img src="/logo/gateway.svg" alt="Gateway" height="22" style="vertical-align:middle">&nbsp;
-              <img src="/logo/bizTree.png" alt="bizTree" height="22" style="vertical-align:middle">&nbsp;
-              <img src="/logo/h2.svg" alt="H2" height="20" style="vertical-align:middle"></h3>
+              <img src="/logo/java.svg" alt="Java" title="Java" height="20" style="vertical-align:middle">&nbsp;
+              <img src="/logo/spring-boot.svg" alt="Spring Boot" title="Spring Boot" height="20" style="vertical-align:middle">&nbsp;
+              <img src="/logo/gateward.svg" alt="gateWard" title="gateWard: the compact gate program" height="22" style="vertical-align:middle">&nbsp;
+              <img src="/logo/gateway.svg" alt="Gateway" title="gateway: the REST API gate" height="22" style="vertical-align:middle">&nbsp;
+              <img src="/logo/bizTree.png" alt="bizTree" title="bizTree: the entity tree cache service" height="22" style="vertical-align:middle">&nbsp;
+              <img src="/logo/h2.svg" alt="H2" title="H2: the in-memory cache database" height="20" style="vertical-align:middle">&nbsp;
+              <img src="/logo/pacman.lib.svg" alt="pacman.lib" title="pacman.lib: the domain business logic plugin" height="20" style="vertical-align:middle"></h3>
             <p>The read side in one program: the API router together with the business-tree cache and the
                in-memory database that holds it. A tree read is answered in the program that received it, so
                the request never leaves the machine to be served.</p>
