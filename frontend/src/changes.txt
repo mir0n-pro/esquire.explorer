@@ -1,6 +1,18 @@
 Esquire Frameworks(tm) 2.0
 Esquire Explorer (frontend)
 
+12/28/2026 mir0n  v2.0.7 -- T4: the user group in the tree
+explorer\flatTree\app-shell.ts
+  - kind 60, the user group; kinds 33, 35 and 37 with the icons of a shortcut
+public\img\folders\group.3.ico  (new)
+  - the icon of a user group
+public\img\links\adminl.ico  (new)
+  - the icon of a shortcut to an administrator
+public\img\links\clientl.ico  (new)
+  - the icon of a shortcut to a client
+public\img\links\merchantl.ico  (new)
+  - the icon of a shortcut to a merchant
+
 12/27/2026 mir0n  v2.0.7 -- T3: New and Delete named by the kinds dictionary
 explorer\flatTree\app-shell.ts
   - EsqCommandMenuItems: the label * for New and Delete, the name from the kinds dictionary

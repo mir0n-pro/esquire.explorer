@@ -73,6 +73,7 @@
 * 09/05/2026 mir0n  v1.2.15 -- logout() navigates to the endSessionUrl the BFF returns
 * 11/26/2026 mir0n  v2.0.4 -- kind 984 (apps) with the tools icon
 * 12/27/2026 mir0n  v2.0.7 -- EsqCommandMenuItems: the label * for New and Delete, the name from the kinds dictionary
+* 12/27/2026 mir0n  v2.0.7 -- kind 60, the user group; kinds 33, 35 and 37 with the icons of a shortcut
 */
 import {
   Component,
@@ -597,17 +598,18 @@ export const EsquireObjectKinds = [
     new EsqObjectKind({id: 30, name:"sysadmin", icon:"img/sysadmin.ico"}),
     new EsqObjectKind({id: 31, name:"sysadminlnk", icon:"img/sysadmin.ico"}),
     new EsqObjectKind({id: 32, name:"admin", icon:"img/admin.ico"}),
-    new EsqObjectKind({id: 33, name:"adminlnk", icon:"img/admin.ico"}),
+    new EsqObjectKind({id: 33, name:"adminlnk", icon:"img/links/adminl.ico"}),
     new EsqObjectKind({id: 34, name:"client", icon:"img/client.ico"}),
-    new EsqObjectKind({id: 35, name:"clientlnk", icon:"img/client.ico"}),
+    new EsqObjectKind({id: 35, name:"clientlnk", icon:"img/links/clientl.ico"}),
     new EsqObjectKind({id: 36, name:"merchant", icon:"img/merchant.ico", listHeaders: [{columnDef:"name", header:"Account ID"},  {columnDef:"desc", header:"Description"}]}),
-    new EsqObjectKind({id: 37, name:"merchantlnk", icon:"img/merchant.ico"}),
+    new EsqObjectKind({id: 37, name:"merchantlnk", icon:"img/links/merchantl.ico"}),
     new EsqObjectKind({id: 50, name:"caccount", icon:"img/acct.ico"}),
     new EsqObjectKind({id: 51, name:"caccountlnk", icon:"img/links/acctl.ico"}),
     new EsqObjectKind({id: 52, name:"maccount", icon:"img/macct.ico"}),
     new EsqObjectKind({id: 53, name:"maccountlnk", icon:"img/links/macctl.ico"}),
     new EsqObjectKind({id: 54, name:"paccount", icon:"img/pacct.ico"}),
     new EsqObjectKind({id: 55, name:"paccountlnk", icon:"img/links/pacctl.ico"}),
+    new EsqObjectKind({id: 60, name:"usergroup", icon:"img/folders/group.3.ico", listHeaders: [{columnDef:"name", header:"User"},  {columnDef:"desc", header:"Description"}]}),
     new EsqObjectKind({id: 980,  name:"admin",      icon:"img/star.ico"}),
     new EsqObjectKind({id: 982,  name:"tools",      icon:"img/tools.ico"}),
     new EsqObjectKind({id: 984,  name:"apps",       icon:"img/tools.ico"}),

@@ -272,6 +272,14 @@ entity is removed.
 - The teardown disconnects both users first; a connected user refuses deletion, and the office would stay.
   It fails if KeyCloak still holds either user once the office is gone.
 
+### 27-user-group.spec.ts -- the user group, view only
+- **the seed group is right under Company**, not in a folder, and has its own icon.
+- **it lists its three users as shortcuts**, an administrator, a client and a merchant, each with the icon of a shortcut.
+- **New, Delete and Move are grey** on the group and on a user in it.
+- **Details:** on the group it shows the properties of its node; on a user in the group it opens the user.
+- **the group cannot be moved:** the server refuses the request, and the group stays under Company.
+- The moves that change a group are not covered: no request adds a user to a group, and the users of the seed are not moved.
+
 ### cycle/cycle.spec.ts -- full-lifecycle soak / activity generator (not a coverage assertion)
 An activity generator, NOT an assertion spec: repeats a full GUI lifecycle N times (`CYCLES` env,
 default 2) under the Test House to exercise every service and light up the metrics dashboard + Tempo

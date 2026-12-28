@@ -1,6 +1,14 @@
 Esquire Frameworks(tm) 2.0
 Esquire Explorer (frontend)
 
+v2.0.7-2612.2800  v2.0.7 -- T4: the user group in the tree
+    :Feature:     a user group is in the tree under its organization, with its own icon
+    :Feature:     a shortcut to a user has the icon of a shortcut
+    :New:         e2e 27-user-group checks a user group, view only
+    :Doc:         e2e-test.scope.md: 27
+    Components:   frontend,
+                  e2e
+
 v2.0.7-2612.2718  v2.0.7 -- T3: New and Delete named by the kinds dictionary
     :Feature:     New and Delete in the menu and on the toolbar have the names from the kinds dictionary
     :Feature:     New and Delete are grey in a folder that only lists, All accounts
