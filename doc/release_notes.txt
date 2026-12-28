@@ -1,6 +1,15 @@
 Esquire Frameworks(tm) 2.0
 Esquire Explorer (frontend)
 
+v2.0.7-2612.2718  v2.0.7 -- T3: New and Delete named by the kinds dictionary
+    :Feature:     New and Delete in the menu and on the toolbar have the names from the kinds dictionary
+    :Feature:     New and Delete are grey in a folder that only lists, All accounts
+    :New:         e2e 06-context-menu checks New and Delete in All accounts and in All clients
+    :Config:      the library comes from its branch pending-v2.0.7
+    :Doc:         e2e-test.scope.md: 06
+    Components:   frontend,
+                  e2e
+
 v2.0.6-2612.2419  v2.0.6 -- T5: the landing page shows the domain apart from the framework
     :Fix:         e2e 18-details-esc-focus opens the folder by its name in the kinds file, All Admin-s
     :Doc:         the landing 

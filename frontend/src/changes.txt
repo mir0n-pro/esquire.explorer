@@ -1,6 +1,14 @@
 Esquire Frameworks(tm) 2.0
 Esquire Explorer (frontend)
 
+12/27/2026 mir0n  v2.0.7 -- T3: New and Delete named by the kinds dictionary
+explorer\flatTree\app-shell.ts
+  - EsqCommandMenuItems: the label * for New and Delete, the name from the kinds dictionary
+package.json
+  - @mir0n-pro/esquire.ui and lib:pkg from branch pending-v2.0.7
+package-lock.json
+  - @mir0n-pro/esquire.ui 2.0.7 from branch pending-v2.0.7; version 2.0.7
+
 12/15/2026 mir0n  v2.0.5 -- T10: the library 2.0.5 names no account; the kinds dictionary
 explorer\flatTree\acct\EsqSelectAcctDialog.ts
   - an account kind is kind.inFamily(EsqShellConstants.FAMILY_ACCT), in place of kind.acct

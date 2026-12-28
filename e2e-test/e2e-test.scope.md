@@ -77,7 +77,8 @@ Back and Forward toolbar navigation.
 ### 06-context-menu.spec.ts
 Right-click on tree node shows context menu with expected items (Details, Back); ESC dismisses
 menu; Alt+Enter keyboard shortcut opens Details dialog; "Details" from context menu opens
-dialog.
+dialog. In "All accounts", a folder that only lists, New and Delete are grey and their icons stay on
+the toolbar; in "All clients" New is active and offers "New client".
 
 ### 07-details.spec.ts
 Details toolbar button opens dialog with tabbed form; ESC dismisses dialog; Close button

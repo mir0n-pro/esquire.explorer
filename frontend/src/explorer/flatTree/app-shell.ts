@@ -72,6 +72,7 @@
 *                   scheduleSessionPreempt / onSessionPreempt re-check /auth/me and redirect on real expiry; ngOnDestroy clears the timer
 * 09/05/2026 mir0n  v1.2.15 -- logout() navigates to the endSessionUrl the BFF returns
 * 11/26/2026 mir0n  v2.0.4 -- kind 984 (apps) with the tools icon
+* 12/27/2026 mir0n  v2.0.7 -- EsqCommandMenuItems: the label * for New and Delete, the name from the kinds dictionary
 */
 import {
   Component,
@@ -628,7 +629,7 @@ export const EsqCommandMenuItems:EsqCommandMenuItem[] = [
     new EsqCommandMenuItem("Access Profile", "verified_user", EsqExplorerCallApi.CMD_KEY),
     new EsqCommandMenuItem("Accounting", "monetization_on", EsqShellConstants.CMD_ACCT, []),
     new EsqCommandMenuItem("Move",   "reply_all", EsqExplorerCallApi.CMD_MOVE),
-    new EsqCommandMenuItem("Delete", "cancel",    EsqExplorerCallApi.CMD_DELETE),
-    new EsqCommandMenuItem("New...", "add_circle", EsqExplorerCallApi.CMD_NEW),
+    new EsqCommandMenuItem("*",      "cancel",    EsqExplorerCallApi.CMD_DELETE),
+    new EsqCommandMenuItem("*",      "add_circle", EsqExplorerCallApi.CMD_NEW),
 ] as const;
 
