@@ -1,6 +1,11 @@
 Esquire Frameworks(tm) 2.0
 Esquire Explorer (frontend)
 
+v2.0.7-2612.2915  v2.0.7 -- T5: Add and Remove are both commands of the user group
+    :Feature:     "Remove" on a user in a group is sent as a command of the group, as "Add" is
+    Components:   frontend,
+                  e2e
+
 v2.0.7-2612.2822  v2.0.7 -- T5: the user group can be changed
     :Feature:     a user group is created, renamed, and deleted
     :Feature:     "Add" on a user group: the user is picked from the tree of the organization

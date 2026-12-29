@@ -5,7 +5,6 @@ import { APIRequestContext, APIResponse, expect } from '@playwright/test';
 export const KIND_ORG = 20;
 export const KIND_ADMIN = 32;
 export const KIND_CLIENT = 34;
-export const KIND_CLIENT_LINK = 35;
 export const KIND_GROUP = 60;
 
 const TREE_TIMEOUT = 15000;
@@ -30,7 +29,11 @@ export function saveGroup(req: APIRequestContext, id: string, data: object): Pro
 }
 
 export function addToGroup(req: APIRequestContext, groupId: string, userId: string): Promise<APIResponse> {
-  return req.post(`/api/esq-ugrp?kind=${KIND_GROUP}&id=${groupId}&cmd=add&usr_id=${userId}`, { data: {} });
+  return req.post(`/api/esq-ugrp?kind=${KIND_GROUP}&id=${groupId}&cmd=add`, { data: { usr_id: userId } });
+}
+
+export function removeFromGroup(req: APIRequestContext, groupId: string, userId: string): Promise<APIResponse> {
+  return req.post(`/api/esq-ugrp?kind=${KIND_GROUP}&id=${groupId}&cmd=remove`, { data: { usr_id: userId } });
 }
 
 export function deleteEntity(req: APIRequestContext, kind: number, id: string): Promise<APIResponse> {

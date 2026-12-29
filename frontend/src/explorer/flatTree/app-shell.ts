@@ -75,6 +75,7 @@
 * 12/27/2026 mir0n  v2.0.7 -- EsqCommandMenuItems: the label * for New and Delete, the name from the kinds dictionary
 * 12/27/2026 mir0n  v2.0.7 -- kind 60, the user group; kinds 33, 35 and 37 with the icons of a shortcut
 * 12/28/2026 mir0n  v2.0.7 -- EsqGroupAddHandler is registered for "new"
+* 12/29/2026 mir0n  v2.0.7 -- "Delete" of a shortcut in a user group is the command remove of the group
 */
 import {
   Component,
@@ -248,12 +249,7 @@ export class ExplorerComponent extends EsqExplorerHostDummy implements OnInit, O
     ));
     this.callApi.registerHandler(new EsqGroupAddHandler(
         {
-            add: (kind, id, userId) => {
-                return this.pipeWithErrorAndDelay(
-                    this.dataService?.esquireCmdGroup(kind, encodeURIComponent(id), 'add', encodeURIComponent(userId)) ??
-                    throwError(() => new Error('Data Service is not initialized'))
-                );
-            }
+            add: (kind, id, userId) => this.groupCommand(kind, id, 'add', userId)
         },
         this.flatDs
     ));
@@ -365,6 +361,13 @@ export class ExplorerComponent extends EsqExplorerHostDummy implements OnInit, O
     // EsqUtils.log('[4/4] ExplorerComponent.setErrorMessage: errorMessage signal value is now: ' + this.errorMessage());
   }
 
+  private groupCommand(kind: number, id: string, cmd: string, userId: string): Observable<any> {
+    return this.pipeWithErrorAndDelay(
+        this.dataService?.esquireCmdGroup(kind, encodeURIComponent(id), cmd, { usr_id: userId }) ??
+        throwError(() => new Error('Data Service is not initialized'))
+    );
+  }
+
   public esqRestApiWrapper(): EsqRestApi {
     return {
       esquire: (id?: string, skip?: number, take?: number, options?:any) => {
@@ -431,10 +434,19 @@ export class ExplorerComponent extends EsqExplorerHostDummy implements OnInit, O
         );
       },
       esquireCmdDel: (kind: number, id: string, cmd?: string, options?: any) => {
-        return this.pipeWithErrorAndDelay(
+        //xxx: the id of a shortcut is <holder id>~<user id>: to delete one that a group holds is a command of the group
+        const [holderId, userId]: string[] = id.split('~');
+        const holder: EsqTreeNode | undefined = userId ? this.flatDs.getById(holderId) : undefined;
+        let ret: Observable<any>;
+        if (holder && holder.kind.inFamily(EsqShellConstants.FAMILY_GROUP)) {
+          ret = this.groupCommand(holder.kind.id, holderId, 'remove', userId);
+        } else {
+          ret = this.pipeWithErrorAndDelay(
             this.dataService?.esquireCmdDel(kind, encodeURIComponent(id), cmd) ??
             throwError(() => new Error('Data Service is not initialized'))
-        );
+          );
+        }
+        return ret;
       },
       esquireCmdMove: (kind: number, id: string, distId: string, options?: any) => {
         return this.pipeWithErrorAndDelay(

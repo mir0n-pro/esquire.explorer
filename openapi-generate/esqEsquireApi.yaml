@@ -871,8 +871,8 @@ paths:
     post:
       tags:
         - esquire
-      summary: Add a user to a user group
-      description: The user group gets a shortcut to the user; the user is not changed
+      summary: A command on the users of a user group
+      description: The user group gets or loses a shortcut to the user; the user is not changed
       operationId: esquireCmdGroup
       parameters:
         - name: kind
@@ -890,16 +890,16 @@ paths:
             type: string
         - name: cmd
           in: query
-          description: 'command code: add'
+          description: 'command code: add, remove'
           required: true
           schema:
             type: string
-        - name: usr_id
-          in: query
-          description: id of the user
-          required: true
-          schema:
-            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserGroupRequest'
       responses:
         '200':
           description: successful operation
@@ -916,6 +916,16 @@ paths:
 
 components:
   schemas:
+    UserGroupRequest:
+      title: User Group Request
+      description: Fields of a command on the users of a user group
+      type: object
+      required:
+        - usr_id
+      properties:
+        usr_id:
+          type: string
+          description: Id of the user
     ProblemDetail:
       type: object
       description: >-

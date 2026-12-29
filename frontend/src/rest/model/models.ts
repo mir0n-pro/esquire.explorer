@@ -14,3 +14,4 @@ export * from './esqTreeNode';
 export * from './problemDetail';
 export * from './problemDetailFieldError';
 export * from './problemDetailProperties';
+export * from './userGroupRequest';

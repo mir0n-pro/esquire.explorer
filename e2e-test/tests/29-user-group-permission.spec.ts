@@ -5,7 +5,7 @@ import { createOffice, teardownHouse } from '../helpers/testHouse';
 import { adminToken, setPassword, waitForKcUser, waitForKcUserGone } from '../helpers/kcAdmin';
 import {
   addToGroup, children, createGroup, createUser, deleteEntity, findNode, groupDetails, KIND_ADMIN, KIND_CLIENT,
-  KIND_CLIENT_LINK, KIND_GROUP, linkId, newEntity, saveGroup, untilMembers, untilTree,
+  KIND_GROUP, newEntity, removeFromGroup, saveGroup, untilMembers, untilTree,
 } from '../helpers/userGroup';
 
 // Two administrators of their own sign in: an operator, who sees the group and has no permission to change it, and a
@@ -129,7 +129,7 @@ test.describe.serial('user group: the permission and the path', () => {
     expect((await newEntity(req, KIND_GROUP, upper.id, { name: `e2e-no-${tag}` })).status(), 'New').toBe(403);
     expect((await saveGroup(req, upperGroup, { name: `e2e-no-${tag}` })).status(), 'Save').toBe(403);
     expect((await addToGroup(req, upperGroup, free)).status(), 'Add').toBe(403);
-    expect((await deleteEntity(req, KIND_CLIENT_LINK, linkId(upperGroup, member))).status(), 'Remove').toBe(403);
+    expect((await removeFromGroup(req, upperGroup, member)).status(), 'Remove').toBe(403);
     expect((await deleteEntity(req, KIND_GROUP, upperGroup)).status(), 'Delete').toBe(403);
     expect(await groupName(upperGroup), 'the name is the same').toBe(nameBefore);
     await untilMembers(admin.request, upperGroup, 'the group has the same user', [member]);
@@ -172,7 +172,7 @@ test.describe.serial('user group: the permission and the path', () => {
       expect((await groupDetails(req, id)).status(), 'Details').toBe(404);
       expect((await saveGroup(req, id, { name: `e2e-no-${tag}` })).status(), 'Save').toBe(404);
       expect((await addToGroup(req, id, lowUser)).status(), 'Add').toBe(404);
-      expect((await deleteEntity(req, KIND_CLIENT_LINK, linkId(id, member))).status(), 'Remove').toBe(404);
+      expect((await removeFromGroup(req, id, member)).status(), 'Remove').toBe(404);
       expect((await deleteEntity(req, KIND_GROUP, id)).status(), 'Delete').toBe(404);
     }
     expect((await addToGroup(req, lowerGroup, member)).status(), 'a user from above cannot be added').toBe(404);
@@ -188,7 +188,7 @@ test.describe.serial('user group: the permission and the path', () => {
     expect((await saveGroup(req, own, { name: `e2e-perm-own2-${tag}` })).status(), 'Save').toBe(200);
     expect((await addToGroup(req, own, lowUser)).status(), 'Add').toBe(200);
     await untilMembers(req, own, 'the user is in the group', [lowUser]);
-    expect((await deleteEntity(req, KIND_CLIENT_LINK, linkId(own, lowUser))).status(), 'Remove').toBe(200);
+    expect((await removeFromGroup(req, own, lowUser)).status(), 'Remove').toBe(200);
     expect((await deleteEntity(req, KIND_GROUP, own)).status(), 'Delete').toBe(200);
     await untilTree(req, lower.id, 'the group is gone', (nodes) => findNode(nodes, own) === null);
     await page.context().close();

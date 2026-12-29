@@ -1,4 +1,5 @@
 .gitignore
+.openapi-generator-ignore
 README.md
 api.base.service.ts
 api.module.ts
@@ -25,6 +26,7 @@ model/models.ts
 model/problemDetail.ts
 model/problemDetailFieldError.ts
 model/problemDetailProperties.ts
+model/userGroupRequest.ts
 param.ts
 provide-api.ts
 variables.ts

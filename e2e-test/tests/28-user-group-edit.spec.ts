@@ -4,7 +4,7 @@ import { navigateTo } from '../helpers/tree';
 import { createOffice, teardownHouse, TEST_HOUSE_ID, TEST_HOUSE_NAME } from '../helpers/testHouse';
 import {
   addToGroup, children, createGroup, createUser, deleteEntity, findNode, groupDetails, KIND_ADMIN, KIND_CLIENT,
-  KIND_CLIENT_LINK, KIND_GROUP, KIND_ORG, linkId, moveEntity, newEntity, saveGroup, untilMembers, untilTree,
+  KIND_GROUP, KIND_ORG, moveEntity, newEntity, removeFromGroup, saveGroup, untilMembers, untilTree,
 } from '../helpers/userGroup';
 
 // The commands of a user group, in the explorer and at the server, and what the moves do to a group. Every test
@@ -144,13 +144,15 @@ test.describe.serial('user group: New, Save, Add, Remove, Delete in the explorer
   });
 
   test('Remove: the shortcut goes, the user stays', async () => {
-    const sent = page.waitForRequest((r) => r.url().includes('/api/esq-cmd-del'), { timeout: 15000 });
+    const sent = page.waitForRequest((r) => r.url().includes('/api/esq-ugrp'), { timeout: 15000 });
     await row(clientName).click({ button: 'right' });
     await page.locator('[mat-menu-item]:has-text("Remove")').click();
     await page.locator('mat-dialog-container button:has-text("Yes")').click();
     const url = new URL((await sent).url());
-    expect(url.searchParams.get('kind'), 'the command names the kind of the shortcut').toBe(String(KIND_CLIENT_LINK));
-    expect(url.searchParams.get('id'), 'and its id').toBe(linkId(groupId, clientId));
+    expect(url.searchParams.get('kind'), 'a command on the group').toBe(String(KIND_GROUP));
+    expect(url.searchParams.get('id'), 'by its id').toBe(groupId);
+    expect(url.searchParams.get('cmd')).toBe('remove');
+    expect((await sent).postDataJSON(), 'with the user in the body').toEqual({ usr_id: clientId });
     await expect(row(clientName)).toHaveCount(0, { timeout: 10000 });
     await untilMembers(req, groupId, 'only the administrator is left', [adminId]);
     expect(findNode(await children(req, `${office.id}~8`), clientId), 'the user stays in the office').toBeTruthy();
@@ -240,7 +242,7 @@ test.describe.serial('user group: what the server refuses, and the moves', () =>
   });
 
   test('two adds at the same moment: one wins', async () => {
-    await deleteEntity(req, KIND_CLIENT_LINK, linkId(group, own));
+    await removeFromGroup(req, group, own);
     await untilMembers(req, group, 'the user is out', [low]);
     const answers = await Promise.all([addToGroup(req, group, own), addToGroup(req, group, own)]);
     expect(answers.map((a) => a.status()).sort()).toEqual([200, 400]);
@@ -248,7 +250,7 @@ test.describe.serial('user group: what the server refuses, and the moves', () =>
   });
 
   test('Remove answers 404 for a user who is not in the group', async () => {
-    await expectRefused(deleteEntity(req, KIND_CLIENT_LINK, linkId(group, stranger)), 404, 'not in the group');
+    await expectRefused(removeFromGroup(req, group, stranger), 404, 'not in the group');
   });
 
   test('New and Save refuse an empty name, and no group is made under a user', async () => {
