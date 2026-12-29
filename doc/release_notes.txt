@@ -1,6 +1,17 @@
 Esquire Frameworks(tm) 2.0
 Esquire Explorer (frontend)
 
+v2.0.7-2612.2822  v2.0.7 -- T5: the user group can be changed
+    :Feature:     a user group is created, renamed, and deleted
+    :Feature:     "Add" on a user group: the user is picked from the tree of the organization
+    :Feature:     "Remove" on a user in a group takes the user out of the group
+    :Fix:         a fast click on a second entity shows that entity, not the first one (library)
+    :New:         e2e 28-user-group-edit checks the changes of a group, what the server refuses, and the moves
+    :New:         e2e 29-user-group-permission checks the permission and the path
+    :Doc:         e2e-test.scope.md: 27, 28, 29
+    Components:   frontend,
+                  e2e
+
 v2.0.7-2612.2800  v2.0.7 -- T4: the user group in the tree
     :Feature:     a user group is in the tree under its organization, with its own icon
     :Feature:     a shortcut to a user has the icon of a shortcut

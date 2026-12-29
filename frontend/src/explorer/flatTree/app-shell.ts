@@ -74,6 +74,7 @@
 * 11/26/2026 mir0n  v2.0.4 -- kind 984 (apps) with the tools icon
 * 12/27/2026 mir0n  v2.0.7 -- EsqCommandMenuItems: the label * for New and Delete, the name from the kinds dictionary
 * 12/27/2026 mir0n  v2.0.7 -- kind 60, the user group; kinds 33, 35 and 37 with the icons of a shortcut
+* 12/28/2026 mir0n  v2.0.7 -- EsqGroupAddHandler is registered for "new"
 */
 import {
   Component,
@@ -132,6 +133,7 @@ import {
 } from '@mir0n-pro/esquire.ui/components';
 import {EsqExplorerComponent, EsqFlatTreeDatasource} from '@mir0n-pro/esquire.ui/explorer/flatTree';
 import {EsqAcctCommandHandler} from 'src/explorer/flatTree/acct/EsqAcctCommandHandler';
+import {EsqGroupAddHandler} from 'src/explorer/flatTree/group/EsqGroupAddHandler';
 import {AcctOperation} from 'src/explorer/flatTree/acct/AcctOperation';
 
 import {EsquireService} from '../../rest/api/esquire.service';
@@ -238,6 +240,17 @@ export class ExplorerComponent extends EsqExplorerHostDummy implements OnInit, O
             submit: (kind, id, body) => {
                 return this.pipeWithErrorAndDelay(
                     this.dataService?.esquireCmdAcct(kind, encodeURIComponent(id), body) ??
+                    throwError(() => new Error('Data Service is not initialized'))
+                );
+            }
+        },
+        this.flatDs
+    ));
+    this.callApi.registerHandler(new EsqGroupAddHandler(
+        {
+            add: (kind, id, userId) => {
+                return this.pipeWithErrorAndDelay(
+                    this.dataService?.esquireCmdGroup(kind, encodeURIComponent(id), 'add', encodeURIComponent(userId)) ??
                     throwError(() => new Error('Data Service is not initialized'))
                 );
             }

@@ -1,6 +1,22 @@
 Esquire Frameworks(tm) 2.0
 Esquire Explorer (frontend)
 
+12/28/2026 mir0n  v2.0.7 -- T5: users are added to a user group and removed from it
+explorer\flatTree\app-shell.contants.ts
+  - FAMILY_GROUP, the user group biz family's name; KIND_SYSTEM and KIND_ORG
+explorer\flatTree\app-shell.ts
+  - EsqGroupAddHandler is registered for "new"
+explorer\flatTree\group\EsqGroupAddHandler.ts  (new)
+  - created: "Add" in the menu of a user group: picks a user and adds the shortcut to the group
+explorer\flatTree\group\EsqSelectUserDialog.ts  (new)
+  - created: the dialog that picks a user of one kind under the organization of the group
+public\img\folders\group.3.ico
+  - a new icon of a user group
+explorer\flatTree\group\EsqSelectUserDialog.scss  (new)
+  - the styles of the dialog
+rest\api\esquire.service.ts
+  - esquireCmdGroup(kind, id, cmd, usrId): POST /esq-ugrp, generated
+
 12/28/2026 mir0n  v2.0.7 -- T4: the user group in the tree
 explorer\flatTree\app-shell.ts
   - kind 60, the user group; kinds 33, 35 and 37 with the icons of a shortcut

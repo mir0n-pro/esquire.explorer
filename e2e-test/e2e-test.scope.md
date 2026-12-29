@@ -272,13 +272,34 @@ entity is removed.
 - The teardown disconnects both users first; a connected user refuses deletion, and the office would stay.
   It fails if KeyCloak still holds either user once the office is gone.
 
-### 27-user-group.spec.ts -- the user group, view only
+### 27-user-group.spec.ts -- the user group of the seed
 - **the seed group is right under Company**, not in a folder, and has its own icon.
 - **it lists its three users as shortcuts**, an administrator, a client and a merchant, each with the icon of a shortcut.
-- **New, Delete and Move are grey** on the group and on a user in it.
-- **Details:** on the group it shows the properties of its node; on a user in the group it opens the user.
+- **The commands:** Add and Delete on the group, Remove on a user in it. Move is grey on both.
+- **Details:** on the group it opens the group; on a user in the group it opens the user.
 - **the group cannot be moved:** the server refuses the request, and the group stays under Company.
-- The moves that change a group are not covered: no request adds a user to a group, and the users of the seed are not moved.
+- The spec changes nothing. The changes of a group are in 28.
+
+### 28-user-group-edit.spec.ts -- the user group: the changes, the refusals, the moves
+- Works in offices and groups of its own under the Test House, and deletes them at the end.
+- **In the explorer:** New makes the group right under the office. Save stores the new name, and the tree shows it. Add picks a
+  client and an administrator from the tree of the office. Remove takes out the shortcut, and the user stays. Delete takes the
+  group with a user in it, and the user stays.
+- **A refusal is shown with its reason:** a user who is in the group already cannot be added again.
+- **Who can be added:** a user from any level under the office, and one user to more than one group.
+- **What the server refuses:** a user who is in the group, a user of another place, unknown IDs, a Remove of a user who is not
+  in the group, an empty name, a group under a user, and the delete of an office that still has a group.
+- **Two adds of one user at the same moment:** one wins, and the other is refused.
+- **The moves:** a user who moves inside the office stays in the group. A user who leaves the office leaves the group. An
+  office that leaves takes its own group and users with it, and only the group of the outer office loses them.
+- **The delete of a user** who is in a group works, and the shortcut goes too.
+
+### 29-user-group-permission.spec.ts -- the user group: the permission and the path
+- Makes two users with a login: an operator, who can only read, and a manager of a lower office.
+- **The operator** sees the group and its users. Every change is refused with 403, and Add, Remove, and Delete are grey in the
+  explorer.
+- **The manager** does not see the groups above and beside the own office, and cannot reach them by their IDs.
+- **The manager can do every command** on a group in the own office.
 
 ### cycle/cycle.spec.ts -- full-lifecycle soak / activity generator (not a coverage assertion)
 An activity generator, NOT an assertion spec: repeats a full GUI lifecycle N times (`CYCLES` env,

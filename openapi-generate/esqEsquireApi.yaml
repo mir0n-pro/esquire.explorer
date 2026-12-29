@@ -14,7 +14,7 @@ tags:
   - name: esquire
     description: Everything you need to browse Esquire tree
 paths:
-  # NOTE: /esq-sweep, /esq-cmd-del and /esq-move answer success with NO body. The generator builds a
+  # NOTE: /esq-sweep, /esq-cmd-del, /esq-move and /esq-ugrp answer success with NO body. The generator builds a
   # method's Accept list from EVERY response, so declaring a body on their ERROR responses made
   # application/problem+json the only media type they advertise -- the client then asked for it on the
   # request itself and the move never completed. Their errors are the same ProblemDetail; only the
@@ -865,6 +865,52 @@ paths:
           description: Validation error -- the request was rejected (ProblemDetail)
         '401':
           description: Not authenticated -- no identity was presented (ProblemDetail)
+        '503':
+          description: Command not accepted -- the service is not taking it now (ProblemDetail)
+  /esq-ugrp:
+    post:
+      tags:
+        - esquire
+      summary: Add a user to a user group
+      description: The user group gets a shortcut to the user; the user is not changed
+      operationId: esquireCmdGroup
+      parameters:
+        - name: kind
+          in: query
+          description: entity kind of the group
+          required: true
+          schema:
+            type: integer
+            format: int32
+        - name: id
+          in: query
+          description: id of the group
+          required: true
+          schema:
+            type: string
+        - name: cmd
+          in: query
+          description: 'command code: add'
+          required: true
+          schema:
+            type: string
+        - name: usr_id
+          in: query
+          description: id of the user
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: successful operation
+        '400':
+          description: Validation error -- the request was rejected (ProblemDetail)
+        '401':
+          description: Not authenticated -- no identity was presented (ProblemDetail)
+        '403':
+          description: Permission denied
+        '404':
+          description: Group or user not found
         '503':
           description: Command not accepted -- the service is not taking it now (ProblemDetail)
 

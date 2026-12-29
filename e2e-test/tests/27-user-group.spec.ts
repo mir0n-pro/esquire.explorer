@@ -3,10 +3,8 @@ import { keycloakLogin } from '../helpers/auth';
 import { navigateTo } from '../helpers/tree';
 import { TEST_HOUSE_ID } from '../helpers/testHouse';
 
-// The user group is view only: the seed group is right under Company and lists shortcuts to its users.
-//
-// No request adds a user to a group yet, so the moves that change a group are not here: they need a user of
-// this suite in a group, and the users of the seed are not moved.
+// The seed group is right under Company and lists shortcuts to its users. Nothing here changes it: its name is read
+// from the tree, so a renamed group does not matter.
 
 const COMPANY = { id: '2', name: 'Company' };
 const GROUP = { id: '20', kind: 60, name: 'Demo User Group' };
@@ -20,7 +18,7 @@ const MEMBERS = [
 
 type TreeNode = { id: string | number; kind: number; name: string; linkId?: string | number; path: unknown };
 
-test.describe.serial('user group -- view only', () => {
+test.describe.serial('user group', () => {
   let page: Page;
 
   async function children(id: string): Promise<TreeNode[]> {
@@ -43,14 +41,14 @@ test.describe.serial('user group -- view only', () => {
     return page.locator('[mat-menu-item]', { hasText: new RegExp(`^\\s*${name}\\s*$`) });
   }
 
-  async function expectOnlyViewed(target: Locator): Promise<void> {
+  async function expectCommands(target: Locator, canAdd: boolean, deleteAction: string): Promise<void> {
     await target.click();
-    await expect(page.locator('mat-toolbar button', { hasText: 'add_circle' })).toBeDisabled();
-    await expect(page.locator('mat-toolbar button', { hasText: 'cancel' })).toBeDisabled();
+    await expect(page.locator('mat-toolbar button', { hasText: 'add_circle' })).toBeEnabled();
+    await expect(page.locator('mat-toolbar button', { hasText: 'cancel' })).toBeEnabled();
     await target.click({ button: 'right' });
-    for (const name of ['New', 'Delete', 'Move']) {
-      await expect(menuItem(name), `"${name}" is shown and grey`).toBeDisabled();
-    }
+    await expect(menuItem('Move'), '"Move" is shown and grey').toBeDisabled();
+    await expect(menuItem('Add')).toBeEnabled({ enabled: canAdd });
+    await expect(menuItem(deleteAction)).toBeEnabled();
     await expect(page.locator('[mat-menu-item]:has-text("Details")')).toBeEnabled();
     const contextMenu = page.locator('.cdk-overlay-container .mat-mdc-menu-panel').first();
     await contextMenu.focus();
@@ -69,6 +67,9 @@ test.describe.serial('user group -- view only', () => {
     const context = await browser.newContext();
     page = await context.newPage();
     await keycloakLogin(page);
+    const group = find(await children(COMPANY.id), GROUP.id);
+    expect(group, 'the seed has a user group under Company').toBeTruthy();
+    GROUP.name = group!.name;
   });
 
   test.afterAll(async () => {
@@ -104,21 +105,21 @@ test.describe.serial('user group -- view only', () => {
     }
   });
 
-  test('New, Delete and Move are grey on the group and on a user in it', async () => {
+  test('Add and Delete on the group, Remove on a user in it, Move is grey on both', async () => {
     const group = await openGroup();
-    await expectOnlyViewed(group);
+    await expectCommands(group, true, 'Delete');
     await group.dblclick();
-    await expectOnlyViewed(page.locator(`tr[mat-row]:has-text("${MEMBERS[0].name}")`));
+    await expectCommands(page.locator(`tr[mat-row]:has-text("${MEMBERS[0].name}")`), false, 'Remove');
   });
 
-  test('Details of the group shows the properties of its node', async () => {
+  test('Details of the group opens the group', async () => {
     const group = await openGroup();
     await group.click({ button: 'right' });
     await page.locator('[mat-menu-item]:has-text("Details")').click();
     const dialog = page.locator('mat-dialog-container');
-    await expect(dialog).toBeVisible({ timeout: 5000 });
-    for (const text of [GROUP.name, 'usergroup', GROUP.id, COMPANY.name]) {
-      await expect(dialog).toContainText(text);
+    await expect(dialog.locator('mat-tab-group')).toBeVisible({ timeout: 5000 });
+    for (const [index, value] of [GROUP.name, 'usergroup', GROUP.id, COMPANY.name].entries()) {
+      await expect(dialog.locator('input').nth(index)).toHaveValue(value, { timeout: 8000 });
     }
     await page.keyboard.press('Escape');
     await expect(dialog).not.toBeVisible({ timeout: 5000 });
